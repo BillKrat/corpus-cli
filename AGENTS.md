@@ -1,4 +1,4 @@
-# AGENTS.md — corpos-cli
+# AGENTS.md — corpus-cli
 
 Guardrails for AI sessions (GitHub Copilot, Claude Code, any other agent) and for human contributors. `CLAUDE.md` imports this file. Read it first, then only the docs it points to.
 
@@ -79,11 +79,12 @@ Cli and Mcp cannot see Bll or Dal at compile time; only Host wires them. `Archit
 
 - Plan before non-trivial change; small steps; failing test first; run `dotnet build CorpusCli.slnx` and `dotnet test CorpusCli.slnx` before every commit; never claim done without running them; say "passed" only for what was run. Warnings are errors.
 - Target the SDK pinned in `global.json`. Add packages only when well known and permissively licensed, and verify the licence first (candidates: `System.CommandLine`, `Spectre.Console`, `Microsoft.Extensions.DependencyInjection`/`Hosting`, the official `ModelContextProtocol` SDK, xUnit). Add no dependency to save ten lines.
-- The corpus location comes from configuration or the `CORPUS_ROOT` environment variable, never hard-coded. Every path an input can influence is resolved under that root; reject `..` and symlink escapes. Corpus file names contain spaces and non-ASCII characters.
+- The corpus location comes from configuration or the `CORPUS_ROOT` environment variable (a single folder path), never hard-coded. The tool works on any folder tree and reads plain-text files; the extracted text layer (all `.txt`) is the intended corpus, and the raw layer is usable too with its extensions opted in. Every path an input can influence is resolved under that root; reject `..` and symlink escapes. Corpus file names contain spaces, non-ASCII characters, and a few contain newline or tab characters.
 - Users search Latin, Greek and English in accented and unaccented forms: normalisation is an explicit option owned by Bll/Dal; source text is never altered.
 - Stdio MCP: stdout carries protocol only; logs go to stderr or a file.
 - No secrets in the repo, logs or output. Confirm before deleting, overwriting, force-pushing or rewriting history; never discard uncommitted work.
-- Git: work on a branch (`add/<topic>`, `fix/<topic>`), never directly on `main`; one verified stage per commit with a clear subject; push and merge only when the human says so.
+- Git, one working branch at a time: one branch named for the milestone (`milestone-1-search`) carries all work, code and docs, so everything can be tested end to end in one place. No side branches. Cycle: the AI writes code (and teaching posts when they apply) and leaves it **uncommitted** for the human's review; after the review the AI commits (one verified stage per commit), pushes, and confirms the CI run on that branch is green. When the milestone is done the human merges to `main` (which runs CI on `main`); then a new milestone branch is cut from `main` and the old one deleted locally and on origin. Never commit to `main` directly; never force-push or rewrite history.
+- Teaching posts live in `docs/blog/` (numbered markdown, written for later publication); see the README there.
 - Public files (code, comments, docs, commits) describe this project only.
 
 ## Decisions to date
@@ -91,4 +92,5 @@ Cli and Mcp cannot see Bll or Dal at compile time; only Host wires them. `Archit
 1. DCI-first: raw-corpus tools, no embeddings or index; an index only as a later swappable Dal if measurement demands it.
 2. MVPVM + DI layering; one Presenter serves the console and MCP Views; plain-record ViewModels.
 3. Own explicit `AddXxx()` registrations, no assembly scanning.
-4. Open: command surface and MCP tool schemas (milestone 1); how the host reads `CORPUS_ROOT` and which collection to start with.
+4. The default corpus is the extracted text layer (plain `.txt`, line-numbered citations); the user supplies one folder path. Derived files (catalogs, seed data for a future index) are generated outside the repo and never required.
+5. Open: command surface and MCP tool schemas (milestone 1).

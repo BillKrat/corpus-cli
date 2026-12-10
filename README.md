@@ -1,4 +1,4 @@
-# corpos-cli
+# corpus-cli
 
 A lean, cross-platform command-line tool and local [MCP](https://modelcontextprotocol.io) server for researching the [CatholicCorpus](https://catholiccorpus.org) data with your own AI.
 
