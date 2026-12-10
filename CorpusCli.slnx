@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CorpusCli.Bll/CorpusCli.Bll.csproj" />
+    <Project Path="src/CorpusCli.Cli/CorpusCli.Cli.csproj" />
+    <Project Path="src/CorpusCli.Core/CorpusCli.Core.csproj" />
+    <Project Path="src/CorpusCli.Dal.FileSystem/CorpusCli.Dal.FileSystem.csproj" />
+    <Project Path="src/CorpusCli.Host/CorpusCli.Host.csproj" />
+    <Project Path="src/CorpusCli.Mcp/CorpusCli.Mcp.csproj" />
+    <Project Path="src/CorpusCli.Presenters/CorpusCli.Presenters.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CorpusCli.Architecture.Tests/CorpusCli.Architecture.Tests.csproj" />
+  </Folder>
+</Solution>

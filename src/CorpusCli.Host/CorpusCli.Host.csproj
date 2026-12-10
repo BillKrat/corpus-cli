@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\CorpusCli.Core\CorpusCli.Core.csproj" />
+    <ProjectReference Include="..\CorpusCli.Bll\CorpusCli.Bll.csproj" />
+    <ProjectReference Include="..\CorpusCli.Dal.FileSystem\CorpusCli.Dal.FileSystem.csproj" />
+    <ProjectReference Include="..\CorpusCli.Presenters\CorpusCli.Presenters.csproj" />
+    <ProjectReference Include="..\CorpusCli.Cli\CorpusCli.Cli.csproj" />
+    <ProjectReference Include="..\CorpusCli.Mcp\CorpusCli.Mcp.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>corpus</AssemblyName>
+  </PropertyGroup>
+
+</Project>

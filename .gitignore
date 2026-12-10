@@ -424,3 +424,6 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Private context (sources, handoffs, notes) - never committed
+git-ignored-folder/

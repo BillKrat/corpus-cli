@@ -1,0 +1,8 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\CorpusCli.Core\CorpusCli.Core.csproj" />
+    <ProjectReference Include="..\CorpusCli.Presenters\CorpusCli.Presenters.csproj" />
+  </ItemGroup>
+
+</Project>
