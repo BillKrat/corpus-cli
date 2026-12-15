@@ -10,5 +10,9 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CorpusCli.Architecture.Tests/CorpusCli.Architecture.Tests.csproj" />
+    <Project Path="tests/CorpusCli.Bll.Tests/CorpusCli.Bll.Tests.csproj" />
+    <Project Path="tests/CorpusCli.Cli.Tests/CorpusCli.Cli.Tests.csproj" />
+    <Project Path="tests/CorpusCli.Dal.FileSystem.Tests/CorpusCli.Dal.FileSystem.Tests.csproj" />
+    <Project Path="tests/CorpusCli.Presenters.Tests/CorpusCli.Presenters.Tests.csproj" />
   </Folder>
 </Solution>
