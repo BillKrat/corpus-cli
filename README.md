@@ -2,7 +2,7 @@
 
 A lean, cross-platform command-line tool and local [MCP](https://modelcontextprotocol.io) server for researching the [CatholicCorpus](https://catholiccorpus.org) data with your own AI. It is read-only, every result carries a citation, and the corpus stays on your machine.
 
-**Status: milestone 1 in progress.** `corpus search` works and is tested. `list`, `read`, `provenance` and the MCP server are next.
+**Status: milestone 1 in progress.** `corpus search`, `list`, `read` and `provenance` work and are tested (197 tests). The MCP server is next.
 
 ## The idea
 
@@ -41,6 +41,16 @@ dotnet src/CorpusCli.Host/bin/Release/net10.0/corpus.dll search "per se notum" -
 
 Matches print like `grep -n` (`path:line:text`) on standard output. The summary, with totals, files scanned and elapsed time, goes to standard error. Exit codes: 0 ok, 2 bad request, 3 not found, 4 corpus not readable, 1 unexpected, 130 cancelled.
 
+The other three commands complete the research loop:
+
+```sh
+corpus list [path] [--max n]                       # folders end in /, documents show their size
+corpus read <path> [-n <start>] [-l <lines>]       # a bounded window of one document, as path:line:text
+corpus provenance <path>                           # source and licence from the nearest sidecar, or "unknown"
+```
+
+`read` numbers lines exactly as `search` does, is limited to 500 lines per call, and says which line to continue from. `provenance` reads the nearest `name.source.json` or `_source.json` (up to the corpus root) and prints only what it states; a document with no sidecar is reported as unknown, never assumed to be public domain.
+
 ## How it is built
 
 Five layers, one coarse request and response, and a data layer behind an interface so it can be swapped by changing one registration. The build enforces the layering: the architecture tests fail when a reference breaks the allowed graph.
@@ -62,9 +72,9 @@ flowchart TD
 |---|---|
 | `CorpusCli.Core` | records, exceptions, `ICorpusBll`, `ICorpusDal`; references nothing |
 | `CorpusCli.Bll` | request rules, limits, result budget |
-| `CorpusCli.Dal.FileSystem` | parallel scan, folding, root-folder sandbox |
-| `CorpusCli.Presenters` | view models, `ISearchView`, expected-failure handling |
-| `CorpusCli.Cli` | console view, argument parser, exit codes |
+| `CorpusCli.Dal.FileSystem` | parallel scan, document reader, folder lister, sidecar reader, folding, root-folder sandbox |
+| `CorpusCli.Presenters` | one presenter per use case (search, read, list, provenance), view models and view interfaces, expected-failure handling |
+| `CorpusCli.Cli` | console views, argument parsers, exit codes |
 | `CorpusCli.Host` | the `corpus` executable; wires everything together |
 
 ## What we measured
@@ -89,6 +99,7 @@ The design is explained as it is built, in [docs/blog](docs/blog/README.md). The
 | 001 | [Retrieval for AI research: RAG, DCI, and what we are building](docs/blog/001-rag-vs-dci.md) | RAG versus DCI, what the DCI paper reports and where it is weak, the first scan measurements |
 | 002 | [One question, five layers: the design behind corpus-cli](docs/blog/002-layered-design.md) | the layers, the single request/response seam, presenters and views, rules as tests |
 | 003 | [Building search for Latin, Greek and English: rules, tests and real numbers](docs/blog/003-building-search.md) | matching rules, limits, the test suite, scan versus index measurements |
+| 004 | [Search, read, verify: giving an AI the tools to check its own citations](docs/blog/004-search-read-provenance.md) | `list`, `read` and `provenance`, sidecar lookup, why unknown stays unknown |
 
 The posts are drafts until the tool is complete and tested; they will be revised then.
 
@@ -96,16 +107,15 @@ The posts are drafts until the tool is complete and tested; they will be revised
 
 ```mermaid
 flowchart LR
-  A[search: built and tested] --> B[list, read, provenance]
-  B --> C[MCP server: same presenters, new view]
+  A[search, list, read, provenance: built and tested] --> C[MCP server: same presenters, new view]
   C --> D[SQLite FTS5 Dal, checked against the scan]
   D --> E[Tested end to end, then a contribution to the CatholicCorpus project]
 ```
 
 | Step | State |
 |---|---|
-| `search` (literal, regex, folding, scope, caps, citations) | done; 88 tests |
-| `list`, `read`, `provenance` | next |
+| `search` (literal, regex, folding, scope, caps, citations) | done |
+| `list`, `read`, `provenance` | done; 197 tests in total |
 | MCP server (stdio) | planned; reuses the presenters |
 | SQLite FTS5 Dal | planned; built outside the repo, must return the same lines as the scan on the same queries |
 | Contribution upstream | after everything above is tested and proven here |

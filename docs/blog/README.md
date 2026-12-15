@@ -19,3 +19,4 @@ A running series that explains the ideas behind corpus-cli as the code is writte
 | 001 | [Retrieval for AI research: RAG, DCI, and what we are building](001-rag-vs-dci.md) | draft |
 | 002 | [One question, five layers: the design behind corpus-cli](002-layered-design.md) | draft |
 | 003 | [Building search for Latin, Greek and English: rules, tests and real numbers](003-building-search.md) | draft |
+| 004 | [Search, read, verify: giving an AI the tools to check its own citations](004-search-read-provenance.md) | draft |
