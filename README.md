@@ -1,23 +1,125 @@
 # corpus-cli
 
-A lean, cross-platform command-line tool and local [MCP](https://modelcontextprotocol.io) server for researching the [CatholicCorpus](https://catholiccorpus.org) data with your own AI.
+A lean, cross-platform command-line tool and local [MCP](https://modelcontextprotocol.io) server for researching the [CatholicCorpus](https://catholiccorpus.org) data with your own AI. It is read-only, every result carries a citation, and the corpus stays on your machine.
 
-**Status: early scaffold, private.** Nothing is usable yet.
+**Status: milestone 1 in progress.** `corpus search` works and is tested. `list`, `read`, `provenance` and the MCP server are next.
 
-## Approach
+## The idea
 
-Direct Corpus Interaction (DCI): instead of building an embedding index and handing the model a ranked top-k, the tool gives the AI a few small, exact tools over the raw corpus: find, search (text or regex, with context), bounded read, provenance. Every result carries a citation. The tool is read-only. See [AGENTS.md](AGENTS.md) for the design rules.
+Direct Corpus Interaction (DCI): instead of building an embedding index and handing the model a ranked top-k, give the AI a few small, exact tools over the raw corpus and let it search, read and verify in a loop.
 
-The corpus is not part of this repository; download it from catholiccorpus.org and point the tool at it with `CORPUS_ROOT`.
+```mermaid
+flowchart LR
+  Q[Question] --> M[Model plans a step]
+  M --> T[Tool: list, search or read]
+  T --> C[(Corpus files)]
+  C --> O[Bounded result with citation]
+  O --> M
+  M --> A[Answer with citations]
+```
 
-## Build
+Why DCI first, and where it stops being the right choice, is covered in the first post below. The design rules are in [AGENTS.md](AGENTS.md).
+
+## Try it
+
+The corpus is not part of this repository. Download it from catholiccorpus.org, extract the text layer, and point the tool at that folder:
+
+```sh
+export CORPUS_ROOT=/path/to/text          # PowerShell: $env:CORPUS_ROOT = 'C:\path\to\text'
+dotnet build CorpusCli.slnx -c Release
+dotnet src/CorpusCli.Host/bin/Release/net10.0/corpus.dll search "per se notum" --scope 01_git_repos -C 1 -m 5
+```
+
+| Option | Meaning |
+|---|---|
+| `--regex` | the query is a regular expression (case ignored unless `--exact`) |
+| `--exact` | match case and accents exactly; by default case, accents and ligatures (ae, oe, ss, long s, final sigma) are ignored |
+| `-s`, `--scope <path>` | search only this corpus-relative folder or file, such as `05_ccel` |
+| `-C`, `--context <n>` | lines of context around each match (default 2, up to 10) |
+| `-m`, `--max <n>` | most matching lines shown (default 50, up to 200) |
+| `--max-chars <n>` | character budget for the whole result (default 20,000, up to 100,000) |
+
+Matches print like `grep -n` (`path:line:text`) on standard output. The summary, with totals, files scanned and elapsed time, goes to standard error. Exit codes: 0 ok, 2 bad request, 3 not found, 4 corpus not readable, 1 unexpected, 130 cancelled.
+
+## How it is built
+
+Five layers, one coarse request and response, and a data layer behind an interface so it can be swapped by changing one registration. The build enforces the layering: the architecture tests fail when a reference breaks the allowed graph.
+
+```mermaid
+flowchart TD
+  H[Host: composition root] --> CLI[Cli: console view and commands]
+  H --> MCP[Mcp: tool declarations, planned]
+  CLI --> P[Presenters: view models and view interfaces]
+  MCP --> P
+  P --> B[Bll: validation and budgets]
+  B --> D[Dal: file system now, index later]
+  P --> C[Core: messages, entities, contracts]
+  B --> C
+  D --> C
+```
+
+| Project | Responsibility |
+|---|---|
+| `CorpusCli.Core` | records, exceptions, `ICorpusBll`, `ICorpusDal`; references nothing |
+| `CorpusCli.Bll` | request rules, limits, result budget |
+| `CorpusCli.Dal.FileSystem` | parallel scan, folding, root-folder sandbox |
+| `CorpusCli.Presenters` | view models, `ISearchView`, expected-failure handling |
+| `CorpusCli.Cli` | console view, argument parser, exit codes |
+| `CorpusCli.Host` | the `corpus` executable; wires everything together |
+
+## What we measured
+
+On the 5,269 public-domain text files (about 2 GB), reached over a shared folder from a virtual machine, searching for one phrase with 914 matching lines:
+
+| Approach | Time |
+|---|---|
+| file-system Dal, Release build | 6.3 s |
+| file-system Dal, Debug build | about 9 s |
+| reading every file once, no matching | about 12 s |
+| SQLite FTS5 index (experiment) | 15 to 30 ms, with an index of 4.7 GB |
+
+On that disk path the scan is limited by reading files, not by matching. These are single-machine timings, not general benchmarks. The decision they led to is in AGENTS.md: the scan stays the default and the reference for correctness, and an index becomes a second Dal behind the same interface.
+
+## Teaching posts
+
+The design is explained as it is built, in [docs/blog](docs/blog/README.md). They are written for the blog at [global-webnet.com](https://www.global-webnet.com) and kept in this repository next to the code they describe.
+
+| # | Post | What it covers |
+|---|---|---|
+| 001 | [Retrieval for AI research: RAG, DCI, and what we are building](docs/blog/001-rag-vs-dci.md) | RAG versus DCI, what the DCI paper reports and where it is weak, the first scan measurements |
+| 002 | [One question, five layers: the design behind corpus-cli](docs/blog/002-layered-design.md) | the layers, the single request/response seam, presenters and views, rules as tests |
+| 003 | [Building search for Latin, Greek and English: rules, tests and real numbers](docs/blog/003-building-search.md) | matching rules, limits, the test suite, scan versus index measurements |
+
+The posts are drafts until the tool is complete and tested; they will be revised then.
+
+## Where we are going
+
+```mermaid
+flowchart LR
+  A[search: built and tested] --> B[list, read, provenance]
+  B --> C[MCP server: same presenters, new view]
+  C --> D[SQLite FTS5 Dal, checked against the scan]
+  D --> E[Tested end to end, then a contribution to the CatholicCorpus project]
+```
+
+| Step | State |
+|---|---|
+| `search` (literal, regex, folding, scope, caps, citations) | done; 88 tests |
+| `list`, `read`, `provenance` | next |
+| MCP server (stdio) | planned; reuses the presenters |
+| SQLite FTS5 Dal | planned; built outside the repo, must return the same lines as the scan on the same queries |
+| Contribution upstream | after everything above is tested and proven here |
+
+Open design questions are tracked in the decisions list in [AGENTS.md](AGENTS.md).
+
+## Build and test
 
 ```sh
 dotnet build CorpusCli.slnx
 dotnet test CorpusCli.slnx
 ```
 
-Requires the .NET SDK pinned in `global.json`.
+Requires the .NET SDK pinned in `global.json`. Warnings are errors.
 
 ## Licence
 
