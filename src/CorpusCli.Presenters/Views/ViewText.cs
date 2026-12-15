@@ -1,12 +1,17 @@
 using System.Text;
 
-namespace CorpusCli.Cli.Views;
+namespace CorpusCli.Presenters.Views;
 
-/// <summary>Makes corpus text safe to print: control characters (including escape sequences) are shown as visible escapes.</summary>
-internal static class ConsoleText
+/// <summary>
+/// Makes corpus text safe to show in any view: control characters (including terminal escape sequences and the
+/// newlines and tabs found in a few file names) become visible escapes, so one record stays on one line.
+/// </summary>
+public static class ViewText
 {
     public static string Escape(string text, bool keepTabs)
     {
+        ArgumentNullException.ThrowIfNull(text);
+
         if (!text.Any(c => char.IsControl(c) && !(keepTabs && c == '\t')))
         {
             return text;

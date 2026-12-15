@@ -20,7 +20,7 @@ public sealed class ConsoleProvenanceView : IProvenanceView
 
     public void ShowResult(ProvenanceViewModel result)
     {
-        _output.WriteLine("Document: " + ConsoleText.Escape(result.Path, keepTabs: false));
+        _output.WriteLine("Document: " + ViewText.Escape(result.Path, keepTabs: false));
 
         if (!result.IsKnown)
         {
@@ -31,10 +31,10 @@ public sealed class ConsoleProvenanceView : IProvenanceView
 
         foreach (ProvenanceFieldViewModel field in result.Fields)
         {
-            _output.WriteLine($"{field.Label}: {ConsoleText.Escape(field.Value, keepTabs: false)}");
+            _output.WriteLine($"{field.Label}: {ViewText.Escape(field.Value, keepTabs: false)}");
         }
     }
 
     public void ShowError(ErrorViewModel error) =>
-        _error.WriteLine("corpus: " + ConsoleText.Escape(error.Message, keepTabs: false));
+        _error.WriteLine("corpus: " + ViewText.Escape(error.Message, keepTabs: false));
 }

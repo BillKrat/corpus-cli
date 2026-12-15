@@ -21,18 +21,18 @@ public sealed class ConsoleReadView : IReadView
 
     public void ShowResult(ReadViewModel result)
     {
-        string path = ConsoleText.Escape(result.Path, keepTabs: false);
+        string path = ViewText.Escape(result.Path, keepTabs: false);
 
         foreach (LineViewModel line in result.Lines)
         {
-            _output.WriteLine($"{path}:{line.Number}:{ConsoleText.Escape(line.Text, keepTabs: true)}");
+            _output.WriteLine($"{path}:{line.Number}:{ViewText.Escape(line.Text, keepTabs: true)}");
         }
 
         _error.WriteLine(Summarize(result));
     }
 
     public void ShowError(ErrorViewModel error) =>
-        _error.WriteLine("corpus: " + ConsoleText.Escape(error.Message, keepTabs: false));
+        _error.WriteLine("corpus: " + ViewText.Escape(error.Message, keepTabs: false));
 
     private static string Summarize(ReadViewModel r)
     {

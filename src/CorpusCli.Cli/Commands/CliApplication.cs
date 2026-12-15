@@ -4,6 +4,7 @@ using CorpusCli.Presenters.Read;
 using CorpusCli.Presenters.Search;
 using CorpusCli.Presenters.Sources;
 using CorpusCli.Presenters.ViewModels;
+using CorpusCli.Presenters.Views;
 
 namespace CorpusCli.Cli.Commands;
 
@@ -22,6 +23,7 @@ public sealed class CliApplication : ICliApplication
           corpus read <path> [options]
           corpus list [path] [options]
           corpus provenance <path>
+          corpus mcp
 
         Search options:
           --regex            treat the query as a regular expression (case is ignored unless --exact)
@@ -41,6 +43,9 @@ public sealed class CliApplication : ICliApplication
           --max-chars <n>    character budget for the whole result (default 20000)
 
         Provenance reports the source and licence the corpus records for a document, or says they are unknown.
+
+        Mcp runs a Model Context Protocol server on standard input and output, exposing the four commands above as
+        the tools corpus_search, corpus_read, corpus_list and corpus_provenance for an AI client to call.
 
         Set CORPUS_ROOT to the folder that holds the corpus text (the extracted .txt files).
         Results go to standard output as path:line:text; the summary goes to standard error.
@@ -110,7 +115,7 @@ public sealed class CliApplication : ICliApplication
                 return await Execute(provenance.Request, provenance.Error, request =>
                     _provenance.PresentAsync(request, new ConsoleProvenanceView(_output, _error), cancellationToken)).ConfigureAwait(false);
             default:
-                _error.WriteLine($"corpus: unknown command \"{ConsoleText.Escape(args[0], keepTabs: false)}\". Run \"corpus help\".");
+                _error.WriteLine($"corpus: unknown command \"{ViewText.Escape(args[0], keepTabs: false)}\". Run \"corpus help\".");
 
                 return ExitInvalid;
         }

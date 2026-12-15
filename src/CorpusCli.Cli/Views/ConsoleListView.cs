@@ -23,7 +23,7 @@ public sealed class ConsoleListView : IListView
     {
         foreach (EntryViewModel entry in result.Entries)
         {
-            string path = ConsoleText.Escape(entry.Path, keepTabs: false);
+            string path = ViewText.Escape(entry.Path, keepTabs: false);
             _output.WriteLine(entry.IsFolder ? path + "/" : string.Create(CultureInfo.InvariantCulture, $"{path}\t{entry.SizeBytes}"));
         }
 
@@ -31,12 +31,12 @@ public sealed class ConsoleListView : IListView
     }
 
     public void ShowError(ErrorViewModel error) =>
-        _error.WriteLine("corpus: " + ConsoleText.Escape(error.Message, keepTabs: false));
+        _error.WriteLine("corpus: " + ViewText.Escape(error.Message, keepTabs: false));
 
     private static string Summarize(ListViewModel r)
     {
         CultureInfo c = CultureInfo.InvariantCulture;
-        string where = r.Path.Length == 0 ? "the corpus root" : ConsoleText.Escape(r.Path, keepTabs: false);
+        string where = r.Path.Length == 0 ? "the corpus root" : ViewText.Escape(r.Path, keepTabs: false);
         string text = string.Create(c, $"{r.TotalEntries:N0} entries in {where}.");
 
         if (r.Truncated)
