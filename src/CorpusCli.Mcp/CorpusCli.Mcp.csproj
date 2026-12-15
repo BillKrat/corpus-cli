@@ -5,4 +5,8 @@
     <ProjectReference Include="..\CorpusCli.Presenters\CorpusCli.Presenters.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol" Version="2.4.1" />
+  </ItemGroup>
+
 </Project>
