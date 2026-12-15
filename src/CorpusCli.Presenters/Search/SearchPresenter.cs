@@ -17,7 +17,7 @@ public sealed class SearchPresenter : ISearchPresenter
         _bll = bll ?? throw new ArgumentNullException(nameof(bll));
     }
 
-    public async Task<SearchOutcome> PresentAsync(SearchRequest request, ISearchView view, CancellationToken cancellationToken)
+    public async Task<UseCaseOutcome> PresentAsync(SearchRequest request, ISearchView view, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(view);
@@ -29,23 +29,23 @@ public sealed class SearchPresenter : ISearchPresenter
             SearchResponse response = await _bll.SearchAsync(request, cancellationToken).ConfigureAwait(false);
             view.ShowResult(ToViewModel(response, Stopwatch.GetElapsedTime(started)));
 
-            return SearchOutcome.Success;
+            return UseCaseOutcome.Success;
         }
         catch (InvalidRequestException ex)
         {
-            return Fail(view, SearchOutcome.InvalidRequest, ex);
+            return Fail(view, UseCaseOutcome.InvalidRequest, ex);
         }
         catch (CorpusNotFoundException ex)
         {
-            return Fail(view, SearchOutcome.NotFound, ex);
+            return Fail(view, UseCaseOutcome.NotFound, ex);
         }
         catch (CorpusUnavailableException ex)
         {
-            return Fail(view, SearchOutcome.Unavailable, ex);
+            return Fail(view, UseCaseOutcome.Unavailable, ex);
         }
     }
 
-    private static SearchOutcome Fail(ISearchView view, SearchOutcome kind, CorpusException ex)
+    private static UseCaseOutcome Fail(ISearchView view, UseCaseOutcome kind, CorpusException ex)
     {
         view.ShowError(new ErrorViewModel(kind, ex.Message));
 

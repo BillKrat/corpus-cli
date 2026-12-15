@@ -3,8 +3,11 @@ using CorpusCli.Core.Contracts;
 using CorpusCli.Core.Entities;
 using CorpusCli.Core.Exceptions;
 using CorpusCli.Core.Messages;
+using CorpusCli.Dal.FileSystem.Listing;
 using CorpusCli.Dal.FileSystem.Options;
+using CorpusCli.Dal.FileSystem.Read;
 using CorpusCli.Dal.FileSystem.Security;
+using CorpusCli.Dal.FileSystem.Sources;
 using CorpusCli.Dal.FileSystem.Text;
 
 namespace CorpusCli.Dal.FileSystem.Search;
@@ -41,6 +44,102 @@ public sealed class FileSystemCorpusDal : ICorpusDal
         LineMatcher matcher = LineMatcher.Create(request);
 
         return Task.Run(() => ScanAll(root, target, isFile, matcher, request, cancellationToken), cancellationToken);
+    }
+
+    public Task<ReadResponse> ReadAsync(ReadRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        string root = _sandbox.Root;
+        (string target, bool isFile) = ResolveDocument(root, request.Path);
+        if (!isFile || !HasCorpusExtension(target))
+        {
+            throw new CorpusNotFoundException($"Document not found in the corpus: {request.Path}");
+        }
+
+        return Task.Run(() => ReadFile(root, target, request), cancellationToken);
+    }
+
+    public Task<ProvenanceResponse> ProvenanceAsync(ProvenanceRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        string root = _sandbox.Root;
+        (string target, bool isFile) = ResolveDocument(root, request.Path);
+        if (!isFile || !HasCorpusExtension(target))
+        {
+            throw new CorpusNotFoundException($"Document not found in the corpus: {request.Path}");
+        }
+
+        string relative = CorpusSandbox.ToRelative(root, target);
+        var response = new ProvenanceResponse(relative, CorpusSandbox.CollectionOf(relative), SidecarReader.Find(root, target));
+
+        return Task.FromResult(response);
+    }
+
+    public Task<ListResponse> ListAsync(ListRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        string root = _sandbox.Root;
+        (string target, bool isFile) = request.Path is null ? (root, false) : ResolveFolder(root, request.Path);
+        if (isFile)
+        {
+            throw new CorpusNotFoundException($"Folder not found in the corpus: {request.Path}");
+        }
+
+        return Task.Run(() => ListFolder(root, target, request), cancellationToken);
+    }
+
+    private ListResponse ListFolder(string root, string target, ListRequest request)
+    {
+        try
+        {
+            return FolderLister.List(root, target, request, _options.Extensions);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new CorpusUnavailableException($"The folder could not be read: {request.Path}");
+        }
+    }
+
+    private (string FullPath, bool IsFile) ResolveFolder(string root, string path)
+    {
+        try
+        {
+            return _sandbox.ResolveScope(root, path);
+        }
+        catch (CorpusNotFoundException)
+        {
+            throw new CorpusNotFoundException($"Folder not found in the corpus: {path}");
+        }
+    }
+
+    private (string FullPath, bool IsFile) ResolveDocument(string root, string path)
+    {
+        try
+        {
+            return _sandbox.ResolveScope(root, path);
+        }
+        catch (CorpusNotFoundException)
+        {
+            throw new CorpusNotFoundException($"Document not found in the corpus: {path}");
+        }
+    }
+
+    private static ReadResponse ReadFile(string root, string target, ReadRequest request)
+    {
+        try
+        {
+            return DocumentReader.Read(target, CorpusSandbox.ToRelative(root, target), request);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new CorpusUnavailableException($"The document could not be read: {request.Path}");
+        }
     }
 
     private SearchResponse ScanAll(

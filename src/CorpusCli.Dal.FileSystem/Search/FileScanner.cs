@@ -1,4 +1,5 @@
 using CorpusCli.Core.Entities;
+using CorpusCli.Dal.FileSystem.Security;
 using CorpusCli.Dal.FileSystem.Text;
 
 namespace CorpusCli.Dal.FileSystem.Search;
@@ -19,7 +20,7 @@ internal static class FileScanner
         int maxHits,
         int maxLineCharacters)
     {
-        string collection = CollectionOf(relativePath);
+        string collection = CorpusSandbox.CollectionOf(relativePath);
         var hits = new List<HitBuilder>();
         var pending = new List<HitBuilder>();
         var before = new Queue<string>(contextLines);
@@ -71,13 +72,6 @@ internal static class FileScanner
             relativePath,
             matchCount,
             hits.ConvertAll(h => h.Build(relativePath, collection)));
-    }
-
-    private static string CollectionOf(string relativePath)
-    {
-        int slash = relativePath.IndexOf('/');
-
-        return slash < 0 ? string.Empty : relativePath[..slash];
     }
 
     private sealed class HitBuilder(int matchLine, string line, List<string> before)

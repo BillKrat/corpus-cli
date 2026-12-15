@@ -1,5 +1,5 @@
-using System.Globalization;
 using CorpusCli.Core.Messages;
+using static CorpusCli.Cli.Commands.ArgumentReader;
 
 namespace CorpusCli.Cli.Commands;
 
@@ -87,19 +87,4 @@ public static class SearchArgumentParser
     }
 
     private static SearchParseResult Fail(string message) => new(null, message);
-
-    private static bool TryValue(IReadOnlyList<string> args, ref int i, out string? value)
-    {
-        value = i + 1 < args.Count ? args[++i] : null;
-
-        return value is not null;
-    }
-
-    private static bool TryNumber(IReadOnlyList<string> args, ref int i, out int number)
-    {
-        number = 0;
-
-        return TryValue(args, ref i, out string? text)
-            && int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out number);
-    }
 }

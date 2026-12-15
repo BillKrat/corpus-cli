@@ -13,6 +13,9 @@ public static class CliServiceCollectionExtensions
         services.AddSingleton<ICliApplication>(provider =>
             new CliApplication(
                 provider.GetRequiredService<Presenters.Search.ISearchPresenter>(),
+                provider.GetRequiredService<Presenters.Read.IReadPresenter>(),
+                provider.GetRequiredService<Presenters.Listing.IListPresenter>(),
+                provider.GetRequiredService<Presenters.Sources.IProvenancePresenter>(),
                 Console.Out,
                 Console.Error));
 

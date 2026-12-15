@@ -7,5 +7,5 @@ namespace CorpusCli.Presenters.Search;
 /// <summary>The behaviour of the search use case. It serves any <see cref="ISearchView"/>, passed in per call.</summary>
 public interface ISearchPresenter
 {
-    Task<SearchOutcome> PresentAsync(SearchRequest request, ISearchView view, CancellationToken cancellationToken);
+    Task<UseCaseOutcome> PresentAsync(SearchRequest request, ISearchView view, CancellationToken cancellationToken);
 }

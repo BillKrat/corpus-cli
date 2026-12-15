@@ -71,6 +71,14 @@ internal sealed class CorpusSandbox
         return (current, isFile);
     }
 
+    /// <summary>The first folder of a corpus-relative path (for example "05_ccel"); empty for a file at the root.</summary>
+    public static string CollectionOf(string relativePath)
+    {
+        int slash = relativePath.IndexOf('/');
+
+        return slash < 0 ? string.Empty : relativePath[..slash];
+    }
+
     /// <summary>The corpus-relative path with "/" separators, as cited to the user.</summary>
     public static string ToRelative(string root, string fullPath) =>
         Path.GetRelativePath(root, fullPath).Replace(Path.DirectorySeparatorChar, '/');

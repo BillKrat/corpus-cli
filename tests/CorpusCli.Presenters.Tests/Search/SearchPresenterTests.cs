@@ -18,6 +18,15 @@ public class SearchPresenterTests
 
         public Task<SearchResponse> SearchAsync(SearchRequest request, CancellationToken cancellationToken) =>
             Task.FromResult(_answer());
+
+        public Task<ReadResponse> ReadAsync(ReadRequest request, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<ProvenanceResponse> ProvenanceAsync(ProvenanceRequest request, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<ListResponse> ListAsync(ListRequest request, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
     }
 
     private sealed class RecordingView : ISearchView
@@ -38,9 +47,9 @@ public class SearchPresenterTests
         var bll = new FakeBll(() => new SearchResponse([hit], 1, 1, 4, 0, false));
         var view = new RecordingView();
 
-        SearchOutcome outcome = await new SearchPresenter(bll).PresentAsync(new SearchRequest("match"), view, CancellationToken.None);
+        UseCaseOutcome outcome = await new SearchPresenter(bll).PresentAsync(new SearchRequest("match"), view, CancellationToken.None);
 
-        Assert.Equal(SearchOutcome.Success, outcome);
+        Assert.Equal(UseCaseOutcome.Success, outcome);
         SearchHitViewModel shown = Assert.Single(view.Result!.Hits);
         Assert.Equal("05_ccel/a.txt", shown.Path);
         Assert.Equal([8, 9, 10, 11], shown.Lines.Select(l => l.Number));
@@ -51,12 +60,12 @@ public class SearchPresenterTests
 
     [Theory]
     [MemberData(nameof(Failures))]
-    public async Task Each_failure_becomes_an_outcome_and_a_message_without_throwing(Exception failure, SearchOutcome expected)
+    public async Task Each_failure_becomes_an_outcome_and_a_message_without_throwing(Exception failure, UseCaseOutcome expected)
     {
         var bll = new FakeBll(() => throw failure);
         var view = new RecordingView();
 
-        SearchOutcome outcome = await new SearchPresenter(bll).PresentAsync(new SearchRequest("x"), view, CancellationToken.None);
+        UseCaseOutcome outcome = await new SearchPresenter(bll).PresentAsync(new SearchRequest("x"), view, CancellationToken.None);
 
         Assert.Equal(expected, outcome);
         Assert.Equal(expected, view.Error!.Kind);
@@ -64,11 +73,11 @@ public class SearchPresenterTests
         Assert.Null(view.Result);
     }
 
-    public static TheoryData<Exception, SearchOutcome> Failures() => new()
+    public static TheoryData<Exception, UseCaseOutcome> Failures() => new()
     {
-        { new InvalidRequestException("bad"), SearchOutcome.InvalidRequest },
-        { new CorpusNotFoundException("gone"), SearchOutcome.NotFound },
-        { new CorpusUnavailableException("down"), SearchOutcome.Unavailable },
+        { new InvalidRequestException("bad"), UseCaseOutcome.InvalidRequest },
+        { new CorpusNotFoundException("gone"), UseCaseOutcome.NotFound },
+        { new CorpusUnavailableException("down"), UseCaseOutcome.Unavailable },
     };
 
     [Fact]

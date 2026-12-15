@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using CorpusCli.Bll.Validation;
 using CorpusCli.Core.Exceptions;
 using CorpusCli.Core.Messages;
 
@@ -12,9 +13,9 @@ internal static class SearchRequestValidator
         ValidateQuery(request);
         ValidateScope(request.Scope);
 
-        Range(request.ContextLines, 0, SearchLimits.MaxContextLines, "ContextLines");
-        Range(request.MaxMatches, 1, SearchLimits.MaxMatchesCeiling, "MaxMatches");
-        Range(request.MaxCharacters, SearchLimits.MinCharacters, SearchLimits.MaxCharactersCeiling, "MaxCharacters");
+        RequestRules.Range(request.ContextLines, 0, SearchLimits.MaxContextLines, "ContextLines");
+        RequestRules.Range(request.MaxMatches, 1, SearchLimits.MaxMatchesCeiling, "MaxMatches");
+        RequestRules.Range(request.MaxCharacters, SearchLimits.MinCharacters, SearchLimits.MaxCharactersCeiling, "MaxCharacters");
     }
 
     private static void ValidateQuery(SearchRequest request)
@@ -56,22 +57,9 @@ internal static class SearchRequestValidator
             throw new InvalidRequestException($"The scope must be 1 to {SearchLimits.MaxScopeLength} characters, or left out to search everything.");
         }
 
-        bool bad = scope.Any(char.IsControl)
-            || scope.StartsWith('/') || scope.StartsWith('\\')
-            || scope.Contains(':')
-            || scope.Split('/', '\\').Any(segment => segment == "..");
-
-        if (bad)
+        if (RequestRules.EscapesCorpus(scope))
         {
             throw new InvalidRequestException("The scope must be a path inside the corpus, such as \"05_ccel\" (no \"..\", drive letters or leading slash).");
         }
     }
-
-    private static void Range(int value, int min, int max, string name)
-    {
-        if (value < min || value > max)
-        {
-            throw new InvalidRequestException($"{name} must be between {min} and {max}.");
-        }
     }
-}

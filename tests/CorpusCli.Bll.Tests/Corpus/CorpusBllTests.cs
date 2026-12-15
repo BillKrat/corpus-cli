@@ -22,6 +22,15 @@ public class CorpusBllTests
 
             return Task.FromResult(_response);
         }
+
+        public Task<ReadResponse> ReadAsync(ReadRequest request, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<ProvenanceResponse> ProvenanceAsync(ProvenanceRequest request, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<ListResponse> ListAsync(ListRequest request, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
     }
 
     private static SearchHit Hit(int line, int size = 100) =>
