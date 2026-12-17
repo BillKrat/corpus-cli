@@ -20,7 +20,11 @@ public sealed class CorpusMcpServer : ICorpusMcpServer
         "you do, say plainly that this part is not from the corpus. State a licence or source only if corpus_provenance " +
         "reported it; a licence you recall from memory is not a corpus fact. Finding nothing does not mean the corpus has " +
         "nothing on the topic: Only .txt files are searched, one line at a time, and spellings vary (for example i/j and " +
-        "u/v in Latin), so try other wording and say what you tried before telling the user nothing was found.";
+        "u/v in Latin), so try other wording and say what you tried before telling the user nothing was found. " +
+        "Answer format: put what the corpus says under a heading \"From the corpus\": quoted lines only, each followed by " +
+        "its path and line number. Never put an uncited statement under \"From the corpus\". Add a section headed " +
+        "\"Beyond the corpus\" only if the user asked for outside knowledge, and label everything in it as not cited and " +
+        "not from the corpus. If the user did not ask, leave that section out.";
 
     private readonly SearchTool _search;
     private readonly ReadTool _read;

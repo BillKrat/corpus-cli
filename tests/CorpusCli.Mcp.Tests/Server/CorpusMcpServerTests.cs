@@ -77,6 +77,22 @@ public class CorpusMcpServerTests
     }
 
     [Fact]
+    public async Task The_server_instructions_ask_for_a_cited_section_kept_apart_from_anything_beyond_the_corpus()
+    {
+        await WithClientAsync(CreateServer(), async client =>
+        {
+            string instructions = client.ServerInstructions ?? string.Empty;
+
+            Assert.Contains("\"From the corpus\"", instructions);
+            Assert.Contains("\"Beyond the corpus\"", instructions);
+            Assert.Contains("path and line number", instructions);
+            Assert.Contains("only if the user asked", instructions);
+            Assert.Contains("Never put an uncited statement under \"From the corpus\"", instructions);
+            await Task.CompletedTask;
+        });
+    }
+
+    [Fact]
     public async Task The_search_tool_schema_requires_only_the_query_and_describes_each_option()
     {
         await WithClientAsync(CreateServer(), async client =>
