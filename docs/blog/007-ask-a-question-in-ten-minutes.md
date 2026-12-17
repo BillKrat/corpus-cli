@@ -35,7 +35,7 @@ corpus-cli has no AI in it and no window of its own. It gives an AI app four rea
 - [Git](https://git-scm.com/downloads)
 - About ten minutes
 
-Commands are given for **Windows** (PowerShell) and **macOS** (Terminal). Use the set for your computer, and keep the same window open through step 4.
+Commands are given for **Windows** (PowerShell, not the old Command Prompt) and **macOS** (Terminal). Use the set for your computer. Steps 2, 3 and 4 must be run from inside the `corpus-demo` folder, so keep the same window open and do not change folders.
 
 ## Step 1: get and build corpus-cli
 
@@ -84,14 +84,14 @@ Search for a few words you know are in there.
 Windows:
 
 ```powershell
-$env:CORPUS_ROOT = "$HOME\corpus-demo\corpus-text"
+$env:CORPUS_ROOT = "$PWD\corpus-text"
 dotnet corpus-cli\src\CorpusCli.Host\bin\Release\net10.0\corpus.dll search "upon this rock I will build"
 ```
 
 macOS:
 
 ```sh
-export CORPUS_ROOT=~/corpus-demo/corpus-text
+export CORPUS_ROOT="$PWD/corpus-text"
 dotnet corpus-cli/src/CorpusCli.Host/bin/Release/net10.0/corpus.dll search "upon this rock I will build"
 ```
 
@@ -110,13 +110,13 @@ Claude Desktop needs to know how to start corpus-cli. This command prints the se
 Windows:
 
 ```powershell
-@{ mcpServers = @{ corpus = @{ command = (Get-Command dotnet).Source; args = @("$HOME\corpus-demo\corpus-cli\src\CorpusCli.Host\bin\Release\net10.0\corpus.dll", 'mcp'); env = @{ CORPUS_ROOT = "$HOME\corpus-demo\corpus-text" } } } } | ConvertTo-Json -Depth 5
+@{ mcpServers = @{ corpus = @{ command = (Get-Command dotnet).Source; args = @("$PWD\corpus-cli\src\CorpusCli.Host\bin\Release\net10.0\corpus.dll", 'mcp'); env = @{ CORPUS_ROOT = "$PWD\corpus-text" } } } } | ConvertTo-Json -Depth 5
 ```
 
 macOS:
 
 ```sh
-printf '{\n  "mcpServers": {\n    "corpus": {\n      "command": "%s",\n      "args": ["%s", "mcp"],\n      "env": { "CORPUS_ROOT": "%s" }\n    }\n  }\n}\n' "$(command -v dotnet)" "$HOME/corpus-demo/corpus-cli/src/CorpusCli.Host/bin/Release/net10.0/corpus.dll" "$HOME/corpus-demo/corpus-text"
+printf '{\n  "mcpServers": {\n    "corpus": {\n      "command": "%s",\n      "args": ["%s", "mcp"],\n      "env": { "CORPUS_ROOT": "%s" }\n    }\n  }\n}\n' "$(command -v dotnet)" "$PWD/corpus-cli/src/CorpusCli.Host/bin/Release/net10.0/corpus.dll" "$PWD/corpus-text"
 ```
 
 Then:
@@ -172,6 +172,7 @@ If the lines match the quotation, the citation is good. If they do not, you have
 | What you see | Try |
 |---|---|
 | `dotnet` is not recognised | Install the .NET 10 SDK, then open a new terminal window |
+| The search is slow, or shows files you did not download (a Quarantine or Aquinas folder, say) | `CORPUS_ROOT` points at a folder that is too big, such as your whole home folder. It must be the `corpus-text` folder inside `corpus-demo`. Check with `echo $env:CORPUS_ROOT` (Windows) or `echo $CORPUS_ROOT` (macOS) |
 | The search says the corpus is not readable | Set `CORPUS_ROOT` again (step 3); it is forgotten when you close the window |
 | Claude does not mention any corpus tools | Open the config file again. If your `corpus` entry is gone, Claude overwrote it when it exited: quit Claude completely, then edit and save, then reopen. If it is there, check that it is valid JSON |
 | Claude answers without searching | Start your question with "Using the corpus tools" |
