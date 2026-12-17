@@ -2,7 +2,7 @@
 
 A lean, cross-platform command-line tool and local [MCP](https://modelcontextprotocol.io) server for researching the [CatholicCorpus](https://catholiccorpus.org) data with your own AI. It is read-only, every result carries a citation, and the corpus stays on your machine.
 
-**Status: milestone 1 in progress.** `corpus search`, `list`, `read` and `provenance` work and are tested, and `corpus mcp` serves the same four tools to an AI client over stdio (220 tests). The SQLite FTS5 index is next.
+**Status: milestone 1 in progress.** `corpus search`, `list`, `read` and `provenance` work and are tested, and `corpus mcp` serves the same four tools to an AI client over stdio (220 tests). A SQLite FTS5 index is planned for when real use shows the scan is too slow.
 
 ## The idea
 
@@ -145,7 +145,7 @@ flowchart LR
 | `search` (literal, regex, folding, scope, caps, citations) | done |
 | `list`, `read`, `provenance` | done |
 | MCP server (stdio, `corpus mcp`) | done; the same presenters with a new view; 220 tests in total |
-| SQLite FTS5 Dal | planned; built outside the repo, must return the same lines as the scan on the same queries |
+| SQLite FTS5 Dal | parked until real use needs it; built outside the repo, must return the same lines as the scan on the same queries |
 | Contribution upstream | after everything above is tested and proven here |
 
 Open design questions are tracked in the decisions list in [AGENTS.md](AGENTS.md).
