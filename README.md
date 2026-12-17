@@ -24,11 +24,23 @@ Why DCI first, and where it stops being the right choice, is covered in the firs
 
 The corpus is not part of this repository. Download it from catholiccorpus.org, extract the text layer, and point the tool at that folder:
 
+macOS or Linux, from the repository folder:
+
 ```sh
-export CORPUS_ROOT=/path/to/text          # PowerShell: $env:CORPUS_ROOT = 'C:\path\to\text'
+export CORPUS_ROOT=/path/to/text
 dotnet build CorpusCli.slnx -c Release
 dotnet src/CorpusCli.Host/bin/Release/net10.0/corpus.dll search "per se notum" --scope 01_git_repos -C 1 -m 5
 ```
+
+Windows (PowerShell), from the repository folder:
+
+```powershell
+$env:CORPUS_ROOT = 'C:\path\to\text'
+dotnet build CorpusCli.slnx -c Release
+dotnet .\src\CorpusCli.Host\bin\Release\net10.0\corpus.dll search "per se notum" --scope 01_git_repos -C 1 -m 5
+```
+
+The examples below say `corpus` for short. In PowerShell, `function corpus { dotnet .\src\CorpusCli.Host\bin\Release\net10.0\corpus.dll @args }` defines it until you close the terminal; in a POSIX shell use `alias corpus='dotnet src/CorpusCli.Host/bin/Release/net10.0/corpus.dll'`.
 
 | Option | Meaning |
 |---|---|
@@ -66,6 +78,8 @@ corpus provenance <path>                           # source and licence from the
   }
 }
 ```
+
+On Windows use forward slashes in the JSON (`"C:/path/to/corpus-cli/src/CorpusCli.Host/bin/Release/net10.0/corpus.dll"`, `"C:/path/to/text"`) or escape each backslash as `\\`.
 
 | Tool | Arguments (first is required) |
 |---|---|
