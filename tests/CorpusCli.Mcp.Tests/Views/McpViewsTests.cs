@@ -43,7 +43,7 @@ public class McpViewsTests
     }
 
     [Fact]
-    public void A_search_with_no_hits_is_a_summary_alone_and_not_an_error()
+    public void A_search_with_no_hits_is_not_an_error_and_starts_with_the_summary()
     {
         var view = new McpSearchView();
 
@@ -51,6 +51,31 @@ public class McpViewsTests
 
         Assert.False(view.Reply!.IsError);
         Assert.StartsWith("Summary: 0 matching lines", view.Reply.Text);
+    }
+
+    [Fact]
+    public void A_search_with_no_hits_tells_the_model_not_to_conclude_absence_or_answer_from_its_own_knowledge()
+    {
+        var view = new McpSearchView();
+
+        view.ShowResult(new SearchViewModel([], 0, 0, 12, 0, false, TimeSpan.Zero));
+
+        string text = view.Reply!.Text;
+        Assert.Contains("does not mean the corpus has nothing", text);
+        Assert.Contains("Only .txt files are searched", text);
+        Assert.Contains("one line at a time", text);
+        Assert.Contains("unless the user explicitly asks", text);
+        Assert.Contains("not from the corpus", text);
+    }
+
+    [Fact]
+    public void A_search_with_hits_carries_no_no_match_note()
+    {
+        var view = new McpSearchView();
+
+        view.ShowResult(new SearchViewModel([new SearchHitViewModel("a.txt", string.Empty, 1, [new LineViewModel(1, "x", true)])], 1, 1, 12, 0, false, TimeSpan.Zero));
+
+        Assert.DoesNotContain("does not mean", view.Reply!.Text);
     }
 
     [Fact]

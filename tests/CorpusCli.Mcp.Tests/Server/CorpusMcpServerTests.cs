@@ -60,6 +60,23 @@ public class CorpusMcpServerTests
     }
 
     [Fact]
+    public async Task The_server_instructions_ground_the_model_in_the_corpus_and_forbid_unasked_outside_knowledge()
+    {
+        await WithClientAsync(CreateServer(), async client =>
+        {
+            string instructions = client.ServerInstructions ?? string.Empty;
+
+            Assert.Contains("only from what the corpus tools return", instructions);
+            Assert.Contains("unless the user explicitly asks", instructions);
+            Assert.Contains("not from the corpus", instructions);
+            Assert.Contains("licence", instructions);
+            Assert.Contains("Only .txt files are searched", instructions);
+            Assert.Contains("does not mean the corpus has nothing", instructions);
+            await Task.CompletedTask;
+        });
+    }
+
+    [Fact]
     public async Task The_search_tool_schema_requires_only_the_query_and_describes_each_option()
     {
         await WithClientAsync(CreateServer(), async client =>

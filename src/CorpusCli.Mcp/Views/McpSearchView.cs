@@ -11,6 +11,12 @@ namespace CorpusCli.Mcp.Views;
 /// </summary>
 public sealed class McpSearchView : ISearchView
 {
+    /// <summary>Shown after an empty result, where a model is most tempted to answer from its own knowledge instead.</summary>
+    internal const string NoMatchNote =
+        "No match does not mean the corpus has nothing on this topic: Only .txt files are searched, one line at a time, " +
+        "so try other wording or spellings (for example i/j and u/v in Latin) before concluding. Do not fill the gap " +
+        "from your own knowledge unless the user explicitly asks; if you do, say that it is not from the corpus.";
+
     public ToolReply? Reply { get; private set; }
 
     public void ShowResult(SearchViewModel result)
@@ -60,6 +66,11 @@ public sealed class McpSearchView : ISearchView
         if (r.FilesSkipped > 0)
         {
             text += string.Create(c, $" {r.FilesSkipped:N0} files could not be read.");
+        }
+
+        if (r.TotalMatches == 0)
+        {
+            text += " " + NoMatchNote;
         }
 
         return text;

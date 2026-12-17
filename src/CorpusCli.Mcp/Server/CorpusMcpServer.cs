@@ -14,7 +14,13 @@ public sealed class CorpusMcpServer : ICorpusMcpServer
         "paths, corpus_search to find exact lines, corpus_read to read around a match, corpus_provenance to learn where a " +
         "document came from and under what licence. Every line you quote must be cited by its path and line number. " +
         "If provenance is unknown, say so: do not assume a text is public domain. Results are capped and say when they " +
-        "were cut, so narrow the scope or read further rather than assuming you saw everything.";
+        "were cut, so narrow the scope or read further rather than assuming you saw everything. " +
+        "Ground rules: answer only from what the corpus tools return. Do not add facts, quotations, translations, dates, " +
+        "attributions or interpretations from your own training knowledge unless the user explicitly asks for them, and if " +
+        "you do, say plainly that this part is not from the corpus. State a licence or source only if corpus_provenance " +
+        "reported it; a licence you recall from memory is not a corpus fact. Finding nothing does not mean the corpus has " +
+        "nothing on the topic: Only .txt files are searched, one line at a time, and spellings vary (for example i/j and " +
+        "u/v in Latin), so try other wording and say what you tried before telling the user nothing was found.";
 
     private readonly SearchTool _search;
     private readonly ReadTool _read;
