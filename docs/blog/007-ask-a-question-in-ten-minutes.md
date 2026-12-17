@@ -134,7 +134,7 @@ Start a new chat and paste:
 
 Claude may ask permission to use the tools. All four are read-only.
 
-**You should see** Claude call `corpus_search` and probably `corpus_read`, then answer with Matthew's account and line numbers around 23754 to 23763. The wording of the answer will differ from run to run. The quoted lines should not.
+**You should see** a collapsed entry above the answer, labelled "Used Corpus" in Claude Desktop. Open it: it shows the `corpus_search` call and the lines that came back. Claude may also call `corpus_read`. Then it answers with Matthew's account and line numbers around 23754 to 23763. The wording of the answer will differ from run to run. The quoted lines should not.
 
 ## Step 6: check its work
 
@@ -164,6 +164,7 @@ If the lines match the quotation, the citation is good. If they do not, you have
 
 - **It searches for words, not ideas.** The AI is good at trying several wordings for you. If it says something is not there, ask it to try other words. Older texts say "shew" for show, and Latin texts often print `iustitia` where you might type `justitia`.
 - **A citation proves where the words came from, not that the file is a good copy.** Some files in the wider corpus were scanned from old books and contain errors.
+- **A licence claim in an answer is not a corpus fact.** If Claude says a text is public domain, check whether it called `corpus_provenance`. If it did not, that sentence came from its own memory, not from the corpus. Ask it to check provenance, or run the `provenance` command yourself.
 - **"Unknown" provenance is normal.** If a file has no source record, the tool says so and does not guess a licence. Check before you republish anything.
 - **Your files stay on your computer, but what the AI reads goes to the AI service.** The lines that corpus-cli returns become part of your conversation with Claude.
 
