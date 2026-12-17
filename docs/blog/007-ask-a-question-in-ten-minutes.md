@@ -121,10 +121,10 @@ printf '{\n  "mcpServers": {\n    "corpus": {\n      "command": "%s",\n      "ar
 
 Then:
 
-1. In Claude Desktop, open **Settings**, then **Developer**, then **Edit Config**. This opens a file called `claude_desktop_config.json`.
-2. If the file is empty or contains only `{}`, replace it with what the command printed. If it already has an `mcpServers` section, add only the `corpus` entry inside that section.
-3. Save the file.
-4. **Quit Claude Desktop completely** and open it again. On Windows, quit from the icon in the system tray; on a Mac, use Cmd+Q. Closing the window is not enough.
+1. In Claude Desktop, open **Settings**, then **Desktop app**, then **Extensions**. Under **Local MCP servers** click **Edit Config**. This shows you a file called `claude_desktop_config.json`. (Older versions of the app call this **Settings**, then **Developer**, then **Edit Config**.) If you cannot find the button, the file is at `%APPDATA%\Claude\claude_desktop_config.json` on Windows and `~/Library/Application Support/Claude/claude_desktop_config.json` on a Mac.
+2. **Quit Claude Desktop completely before you change anything.** On Windows, quit from the icon in the system tray; on a Mac, use Cmd+Q. Closing the window is not enough. Claude rewrites this file when it exits, so a change saved while it is still running can be silently undone.
+3. With Claude closed, open the file in any text editor. If it is empty or contains only `{}`, replace it with what the command printed. If it already has an `mcpServers` section, add only the `corpus` entry inside that section. Save the file.
+4. Open Claude Desktop again.
 
 ## Step 5: ask
 
@@ -173,7 +173,7 @@ If the lines match the quotation, the citation is good. If they do not, you have
 |---|---|
 | `dotnet` is not recognised | Install the .NET 10 SDK, then open a new terminal window |
 | The search says the corpus is not readable | Set `CORPUS_ROOT` again (step 3); it is forgotten when you close the window |
-| Claude does not mention any corpus tools | Quit Claude Desktop completely and reopen it, then check that the config file is valid JSON |
+| Claude does not mention any corpus tools | Open the config file again. If your `corpus` entry is gone, Claude overwrote it when it exited: quit Claude completely, then edit and save, then reopen. If it is there, check that it is valid JSON |
 | Claude answers without searching | Start your question with "Using the corpus tools" |
 
 ## Where to go next
