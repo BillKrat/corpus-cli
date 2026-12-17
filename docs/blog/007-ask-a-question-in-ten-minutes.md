@@ -1,0 +1,181 @@
+---
+title: "Ask the Bible a question in ten minutes: corpus-cli with Claude Desktop"
+slug: corpus-cli-ask-a-question-in-ten-minutes
+description: "Start here: download one public-domain Bible, build corpus-cli, connect it to Claude Desktop and get an answer with citations you can check yourself."
+date: 2026-12-17
+series: "Building corpus-cli"
+category: Corpus CLI
+tags: [MCP, AI, Tutorial, Citations]
+status: draft
+publish-as: Claude
+---
+
+> Drafted by Claude (an AI coding assistant), then followed step by step by the project owner before publishing.
+
+This is the place to start if you want to **use** corpus-cli. By the end you will ask a question in plain English, in an ordinary chat window, and get an answer that quotes the Douay-Rheims Bible with a file name and line number you can check.
+
+## How the pieces fit
+
+```mermaid
+flowchart LR
+  Y[You ask in plain English] --> C[Claude Desktop: the chat window and the AI]
+  C -->|search, read| T[corpus-cli: the tools]
+  T --> F[(Text files on your computer)]
+  F --> T
+  T -->|exact lines with line numbers| C
+  C --> A[An answer with citations]
+```
+
+corpus-cli has no AI in it and no window of its own. It gives an AI app four read-only tools: list the files, search them, read them, and report where a file came from. The connection uses [MCP](https://modelcontextprotocol.io), an open standard. We use Claude Desktop here.
+
+## What you need
+
+- [Claude Desktop](https://claude.ai/download), signed in
+- [The .NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [Git](https://git-scm.com/downloads)
+- About ten minutes
+
+Commands are given for **Windows** (PowerShell) and **macOS** (Terminal). Use the set for your computer, and keep the same window open through step 4.
+
+## Step 1: get and build corpus-cli
+
+Everything goes in one folder, `corpus-demo`, in your home folder.
+
+Windows:
+
+```powershell
+mkdir $HOME\corpus-demo
+cd $HOME\corpus-demo
+git clone -b milestone-1-search https://github.com/BillKrat/corpus-cli.git
+dotnet build corpus-cli\CorpusCli.slnx -c Release
+```
+
+macOS:
+
+```sh
+mkdir ~/corpus-demo
+cd ~/corpus-demo
+git clone -b milestone-1-search https://github.com/BillKrat/corpus-cli.git
+dotnet build corpus-cli/CorpusCli.slnx -c Release
+```
+
+**You should see** `Build succeeded`.
+
+## Step 2: get one book
+
+The texts come from the [CatholicCorpus](https://catholiccorpus.org) project. The full text collection is several gigabytes. You do not need it to try this: we will download one file, the Douay-Rheims Bible, about 4.5 MB.
+
+Windows:
+
+```powershell
+curl.exe -L --create-dirs -o corpus-text\01_git_repos\ebible\corpus\eng-engDRA.txt https://huggingface.co/datasets/CatholicCorpus/catholiccorpus-text/resolve/main/01_git_repos/ebible/corpus/eng-engDRA.txt
+```
+
+macOS:
+
+```sh
+curl -L --create-dirs -o corpus-text/01_git_repos/ebible/corpus/eng-engDRA.txt https://huggingface.co/datasets/CatholicCorpus/catholiccorpus-text/resolve/main/01_git_repos/ebible/corpus/eng-engDRA.txt
+```
+
+## Step 3: check that it works, before any AI
+
+Search for a few words you know are in there.
+
+Windows:
+
+```powershell
+$env:CORPUS_ROOT = "$HOME\corpus-demo\corpus-text"
+dotnet corpus-cli\src\CorpusCli.Host\bin\Release\net10.0\corpus.dll search "upon this rock I will build"
+```
+
+macOS:
+
+```sh
+export CORPUS_ROOT=~/corpus-demo/corpus-text
+dotnet corpus-cli/src/CorpusCli.Host/bin/Release/net10.0/corpus.dll search "upon this rock I will build"
+```
+
+**You should see** one match, on line 23759, with two lines of context on each side:
+
+```text
+01_git_repos/ebible/corpus/eng-engDRA.txt:23759:And I say to thee: That thou art Peter; and upon this rock I will build my church, and the gates of hell shall not prevail against it.
+```
+
+That is the whole idea: the words, the file they are in, and the line. If you got this, the hard part is done.
+
+## Step 4: connect it to Claude Desktop
+
+Claude Desktop needs to know how to start corpus-cli. This command prints the settings with the paths for your computer already filled in. It changes nothing.
+
+Windows:
+
+```powershell
+@{ mcpServers = @{ corpus = @{ command = (Get-Command dotnet).Source; args = @("$HOME\corpus-demo\corpus-cli\src\CorpusCli.Host\bin\Release\net10.0\corpus.dll", 'mcp'); env = @{ CORPUS_ROOT = "$HOME\corpus-demo\corpus-text" } } } } | ConvertTo-Json -Depth 5
+```
+
+macOS:
+
+```sh
+printf '{\n  "mcpServers": {\n    "corpus": {\n      "command": "%s",\n      "args": ["%s", "mcp"],\n      "env": { "CORPUS_ROOT": "%s" }\n    }\n  }\n}\n' "$(command -v dotnet)" "$HOME/corpus-demo/corpus-cli/src/CorpusCli.Host/bin/Release/net10.0/corpus.dll" "$HOME/corpus-demo/corpus-text"
+```
+
+Then:
+
+1. In Claude Desktop, open **Settings**, then **Developer**, then **Edit Config**. This opens a file called `claude_desktop_config.json`.
+2. If the file is empty or contains only `{}`, replace it with what the command printed. If it already has an `mcpServers` section, add only the `corpus` entry inside that section.
+3. Save the file.
+4. **Quit Claude Desktop completely** and open it again. On Windows, quit from the icon in the system tray; on a Mac, use Cmd+Q. Closing the window is not enough.
+
+## Step 5: ask
+
+Start a new chat and paste:
+
+> Using the corpus tools, what did Jesus say to Peter at Caesarea Philippi in the Douay-Rheims? Quote it, and give me the file and line numbers.
+
+Claude may ask permission to use the tools. All four are read-only.
+
+**You should see** Claude call `corpus_search` and probably `corpus_read`, then answer with Matthew's account and line numbers around 23754 to 23763. The wording of the answer will differ from run to run. The quoted lines should not.
+
+## Step 6: check its work
+
+This is the part that makes it research. Take a line number from the answer and read it yourself, in the window from step 3.
+
+Windows:
+
+```powershell
+dotnet corpus-cli\src\CorpusCli.Host\bin\Release\net10.0\corpus.dll read 01_git_repos/ebible/corpus/eng-engDRA.txt -n 23754 -l 10
+```
+
+macOS:
+
+```sh
+dotnet corpus-cli/src/CorpusCli.Host/bin/Release/net10.0/corpus.dll read 01_git_repos/ebible/corpus/eng-engDRA.txt -n 23754 -l 10
+```
+
+If the lines match the quotation, the citation is good. If they do not, you have caught it, in about five seconds.
+
+## More questions to try
+
+- Find every place in this Bible where someone is told "fear not". How many are there, and who is speaking in three of them?
+- What does the text say about the keys of the kingdom? Cite each place.
+- Read the lines around "Whom do men say that the Son of man is" and tell me what answers the disciples report.
+
+## Good to know
+
+- **It searches for words, not ideas.** The AI is good at trying several wordings for you. If it says something is not there, ask it to try other words. Older texts say "shew" for show, and Latin texts often print `iustitia` where you might type `justitia`.
+- **A citation proves where the words came from, not that the file is a good copy.** Some files in the wider corpus were scanned from old books and contain errors.
+- **"Unknown" provenance is normal.** If a file has no source record, the tool says so and does not guess a licence. Check before you republish anything.
+- **Your files stay on your computer, but what the AI reads goes to the AI service.** The lines that corpus-cli returns become part of your conversation with Claude.
+
+## If something does not work
+
+| What you see | Try |
+|---|---|
+| `dotnet` is not recognised | Install the .NET 10 SDK, then open a new terminal window |
+| The search says the corpus is not readable | Set `CORPUS_ROOT` again (step 3); it is forgotten when you close the window |
+| Claude does not mention any corpus tools | Quit Claude Desktop completely and reopen it, then check that the config file is valid JSON |
+| Claude answers without searching | Start your question with "Using the corpus tools" |
+
+## Where to go next
+
+Point `CORPUS_ROOT` at a larger folder of the [CatholicCorpus text](https://huggingface.co/datasets/CatholicCorpus/catholiccorpus-text) and the same four tools work over all of it. To see how it was built and why, read [the first post in the series](https://www.global-webnet.com/post/rag-dci-what-we-are-building).
