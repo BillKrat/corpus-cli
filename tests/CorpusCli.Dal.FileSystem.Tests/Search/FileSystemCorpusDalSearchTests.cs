@@ -257,6 +257,69 @@ public class FileSystemCorpusDalSearchTests
     }
 
     [Fact]
+    public async Task A_missing_corpus_folder_tells_a_folder_picker_user_what_to_do()
+    {
+        var dal = new FileSystemCorpusDal(new Options.FileSystemCorpusOptions { RootPath = Path.Combine(Path.GetTempPath(), "does-not-exist-" + Guid.NewGuid().ToString("N")) });
+
+        CorpusUnavailableException error = await Assert.ThrowsAsync<CorpusUnavailableException>(
+            () => dal.SearchAsync(new SearchRequest("x"), CancellationToken.None));
+
+        Assert.Contains("Browse", error.Message);
+        Assert.Contains("full path", error.Message);
+        Assert.Contains("~", error.Message);
+        Assert.Contains("CORPUS_ROOT", error.Message);
+    }
+
+    [Fact]
+    public async Task A_corpus_folder_with_no_text_files_is_an_error_not_an_empty_result()
+    {
+        using var corpus = new TempCorpus();
+
+        CorpusUnavailableException error = await Assert.ThrowsAsync<CorpusUnavailableException>(() => Search(corpus, new SearchRequest("needle")));
+
+        Assert.Contains("no .txt files", error.Message);
+        Assert.Contains("Only .txt files are searched", error.Message);
+    }
+
+    [Fact]
+    public async Task A_corpus_folder_holding_only_other_file_types_is_the_same_error()
+    {
+        using var corpus = new TempCorpus();
+        corpus.Add("notes.md", "needle");
+        corpus.Add("page.html", "needle");
+
+        CorpusUnavailableException error = await Assert.ThrowsAsync<CorpusUnavailableException>(() => Search(corpus, new SearchRequest("needle")));
+
+        Assert.Contains("no .txt files", error.Message);
+    }
+
+    [Fact]
+    public async Task A_scope_with_no_text_files_is_an_error_naming_the_scope()
+    {
+        using var corpus = new TempCorpus();
+        corpus.Add("a.txt", "needle");
+        corpus.Add("05_ccel/readme.md", "needle");
+
+        CorpusUnavailableException error = await Assert.ThrowsAsync<CorpusUnavailableException>(
+            () => Search(corpus, new SearchRequest("needle", Scope: "05_ccel")));
+
+        Assert.Contains("05_ccel", error.Message);
+        Assert.Contains("no .txt files", error.Message);
+    }
+
+    [Fact]
+    public async Task A_folder_with_text_files_and_no_match_is_still_a_normal_empty_result()
+    {
+        using var corpus = new TempCorpus();
+        corpus.Add("a.txt", "something else");
+
+        SearchResponse response = await Search(corpus, new SearchRequest("needle"));
+
+        Assert.Equal(0, response.TotalMatches);
+        Assert.Equal(1, response.FilesScanned);
+    }
+
+    [Fact]
     public async Task A_cancelled_search_throws_instead_of_returning_partial_results()
     {
         using var corpus = new TempCorpus();

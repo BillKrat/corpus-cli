@@ -191,6 +191,15 @@ public sealed class FileSystemCorpusDal : ICorpusDal
             throw ex.InnerExceptions.First(e => e is InvalidRequestException);
         }
 
+        if (scanned == 0 && skipped == 0)
+        {
+            // Nothing to search is a setup problem (wrong folder), not "the topic is not in the texts".
+            string where = string.IsNullOrEmpty(request.Scope) ? "The corpus folder has" : $"The scope \"{request.Scope}\" has";
+            throw new CorpusUnavailableException(
+                where + " no .txt files in it, so nothing was searched. Only .txt files are searched: other kinds " +
+                "(.md, .html, .pdf, .docx) are skipped. Choose the folder that holds your .txt files.");
+        }
+
         return Merge(results, scanned, skipped, request.MaxMatches);
     }
 

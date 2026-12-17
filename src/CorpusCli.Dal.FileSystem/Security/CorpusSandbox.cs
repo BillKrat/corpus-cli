@@ -24,7 +24,9 @@ internal sealed class CorpusSandbox
             if (string.IsNullOrWhiteSpace(_options.RootPath) || !Directory.Exists(_options.RootPath))
             {
                 throw new CorpusUnavailableException(
-                    "The corpus folder is not configured or does not exist. Set CORPUS_ROOT to the folder that holds the corpus text.");
+                    "The folder of texts is not set or cannot be found. If you installed the extension, open its settings and " +
+                    "choose the folder with Browse, or type the full path: a path that starts with ~ is not understood. " +
+                    "On the command line, set CORPUS_ROOT to the folder that holds the corpus text.");
             }
 
             return Path.TrimEndingDirectorySeparator(Path.GetFullPath(_options.RootPath));
