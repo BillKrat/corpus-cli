@@ -21,3 +21,4 @@ A running series that explains the ideas behind corpus-cli as the code is writte
 | 003 | [Building search for Latin, Greek and English: rules, tests and real numbers](003-building-search.md) | draft |
 | 004 | [Search, read, verify: giving an AI the tools to check its own citations](004-search-read-provenance.md) | draft |
 | 005 | [Giving an AI client the tools directly: a read-only MCP server for the corpus](005-mcp-server.md) | draft |
+| 006 | [What corpus-cli can do today: a hands-on tour, with the tests we ran](006-what-it-can-do-today.md) | draft |

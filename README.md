@@ -127,6 +127,7 @@ The design is explained as it is built, in [docs/blog](docs/blog/README.md). The
 | 003 | [Building search for Latin, Greek and English: rules, tests and real numbers](docs/blog/003-building-search.md) | matching rules, limits, the test suite, scan versus index measurements |
 | 004 | [Search, read, verify: giving an AI the tools to check its own citations](docs/blog/004-search-read-provenance.md) | `list`, `read` and `provenance`, sidecar lookup, why unknown stays unknown |
 | 005 | [Giving an AI client the tools directly: a read-only MCP server for the corpus](docs/blog/005-mcp-server.md) | `corpus mcp`, the four tools, one presenter for two views, stdout rules, how it was tested |
+| 006 | [What corpus-cli can do today: a hands-on tour, with the tests we ran](docs/blog/006-what-it-can-do-today.md) | every command with real output, how it was tested, and what it does not do yet |
 
 The posts are drafts until the tool is complete and tested; they will be revised then.
 
