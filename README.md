@@ -2,7 +2,7 @@
 
 A lean, cross-platform command-line tool and local [MCP](https://modelcontextprotocol.io) server for researching the [CatholicCorpus](https://catholiccorpus.org) data with your own AI. It is read-only, every result carries a citation, and the corpus stays on your machine.
 
-**Status: milestone 1 in progress.** `corpus search`, `list`, `read` and `provenance` work and are tested, and `corpus mcp` serves the same four tools to an AI client over stdio (220 tests). A SQLite FTS5 index is planned for when real use shows the scan is too slow.
+**Status: version 0.1.1 released.** `corpus search`, `list`, `read` and `provenance` work and are tested (230 tests), and `corpus mcp` serves the same four tools to an AI client over stdio. **Not a developer?** Download the one-click Claude Desktop extension and a Douay-Rheims starter pack from the [latest release](https://github.com/BillKrat/corpus-cli/releases/latest) and follow the [install guide](https://www.global-webnet.com/post/corpus-cli-one-click-install). Developers: the [walkthrough](https://www.global-webnet.com/post/corpus-cli-ask-a-question-in-ten-minutes) builds it from source. Unsigned; tested on Windows 11 and Apple-silicon macOS only. A SQLite index is a possible later addition, not built.
 
 ## The idea
 
