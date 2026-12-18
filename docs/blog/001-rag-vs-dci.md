@@ -2,21 +2,19 @@
 title: "Retrieval for AI research: RAG, DCI, and what we are building"
 slug: rag-dci-what-we-are-building
 description: "Why corpus-cli starts with Direct Corpus Interaction instead of a RAG index: how RAG works, what DCI changes, and what we measured on the corpus."
-date: 2026-12-10
-series: "Building corpus-cli"
-category: AI
-tags: [DCI, RAG, Retrieval, MCP, Architecture]
-status: draft
-publish-as: GitHub Copilot
+categories: Corpus CLI, AI
+tags: DCI, RAG, Retrieval, MCP, Architecture
 ---
 
 We are building `corpus-cli`, a small command-line tool and local MCP server that lets you point your own AI at a large collection of Catholic texts and research it with exact, citable evidence. This first post builds the shared vocabulary: what RAG is, what Direct Corpus Interaction (DCI) changes, and why we are starting with DCI.
+
+> **Update, 17 December 2026.** This post was written first, before any code. The bet it describes held: version 0.1.1 is released, it scans the files directly with no index, and a trial of 15 real questions found that what limited us was the quality of some of the text, not search speed. A scan of 82,109 `.txt` files, with no index, took about 42 seconds. If you want to use it, read the [one-click install guide](https://www.global-webnet.com/post/corpus-cli-one-click-install); to see what it does, read the [hands-on tour](https://www.global-webnet.com/post/corpus-cli-hands-on-tour). Notes below mark what has changed.
 
 If you have never built a retrieval system, read on from the top. If you already have, jump to the section titled Direct Corpus Interaction (DCI).
 
 ## The problem
 
-A language model can only read what fits in its context window. A research corpus is far larger. The project's text layer alone is 47,414 plain-text files, 5.7 GB, with works as large as the Patrologia volumes. Something has to decide which few thousand words the model sees for each question. That "something" is retrieval, and the way you design it shapes what the model can ever find.
+A language model can only read what fits in its context window. A research corpus is far larger. The first set we measured was 47,414 plain-text files, 5.7 GB, with works as large as the Patrologia volumes. (Update: the public-domain English text layer we used from the next post onward is smaller, 5,256 files and about 2 GB. We did not find a record explaining the difference in the first figure, so treat it as the size of the larger download we started with.) Something has to decide which few thousand words the model sees for each question. That "something" is retrieval, and the way you design it shapes what the model can ever find.
 
 ## RAG in five steps
 
@@ -91,20 +89,20 @@ The same paper is clear about where DCI is weak:
 
 Our users download the whole corpus to their own machine and bring their own AI. That is the DCI setting: a local, unchanging collection and an agent that can run tools. DCI also needs no indexing step, so there is nothing for a user to build or keep in sync.
 
-But "fits" is a hypothesis, not a result. The deciding question is whether an exact scan of the corpus is fast enough. We ran a first measurement on the extracted text layer (47,414 files, 5.7 GB, a laptop SSD, file cache warm):
+But "fits" is a hypothesis, not a result. The deciding question is whether an exact scan of the corpus is fast enough. We ran a first measurement on that larger set (47,414 files, 5.7 GB, a laptop SSD, file cache warm):
 
 | Scan | Time |
 |---|---|
 | `ripgrep`, case-insensitive count of one phrase across every file | about 1.6 s |
 | BSD `grep -r`, same question, listing matching files | about 78 s |
 
-Same data, same question, 50 times apart. That is the first real lesson for the code: **how we scan matters more than whether we scan.** A naive single-threaded scan could make DCI feel broken; a fast, parallel one makes it feel instant. (Warm cache flatters both numbers; we will repeat this cold and inside the tool.)
+Same data, same question, 50 times apart. That is the first real lesson for the code: **how we scan matters more than whether we scan.** A naive single-threaded scan could make DCI feel broken; a fast, parallel one makes it feel instant. (Warm cache flatters both numbers.) Update: we did not repeat these two runs. Instead, post 3 measures our own scanner on the 5,256-file layer: about seven seconds for a whole-corpus phrase over a network share, and under a second inside one collection.
 
 ## What a DCI session looks like
 
 Here is an *illustrative* session, not a recorded run. The user asks: "Where does Aquinas ask whether God's existence is self-evident?" An agent with grep-style tools might:
 
-1. `search "utrum Deum esse sit per se notum"` across the corpus. Real matches exist in several collections: `01_git_repos/AquinasOperaOmnia/QDdeVer10.txt` line 1115 (*De veritate*) and `15_late_scholastics/cajetan/cajetan_opera_omnia.txt` line 2474 (Cajetan, introducing the same question).
+1. `search "utrum Deum esse sit per se notum"` across the corpus. Real matches exist in several collections: `01_git_repos/AquinasOperaOmnia/QDdeVer10.txt` line 1115 (*De veritate*), `01_git_repos/AquinasOperaOmnia/summa/FP/FP002.txt` line 30 (the Summa's own list of articles) and `15_late_scholastics/cajetan/cajetan_opera_omnia.txt` lines 2474 to 2478 (Cajetan, introducing the same question). We re-ran this search on 17 December and these lines are still there.
 2. `read` the 40 lines around each match to see which is the question itself and which is commentary.
 3. `search` for a second clue to confirm the Summa passage, then answer with citations: path and line numbers for every quoted line.
 
@@ -143,7 +141,9 @@ Latin spelling will bite you quickly (`ae` against `æ`, accents, `u`/`v`). That
 
 - Post 2: the layered design (Presenter, Bll, Dal) and why it makes the scanner swappable.
 - Post 3: building `search` test-first, and what we learn from the real corpus.
+- Posts 4 and 5: `list`, `read` and `provenance`, then the MCP server.
+- Then the [hands-on tour](https://www.global-webnet.com/post/corpus-cli-hands-on-tour) and the install guides ([developers](https://www.global-webnet.com/post/corpus-cli-ask-a-question-in-ten-minutes), [everyone else](https://www.global-webnet.com/post/corpus-cli-one-click-install)).
 
 *Source: Zhuofeng Li et al., "Beyond Semantic Similarity: Rethinking Retrieval for Agentic Search via Direct Corpus Interaction," arXiv:2605.05242, 2026.*
 
-*About this post: drafted by an AI coding assistant (GitHub Copilot) at the direction of the project owner, who reviews and publishes it. Numbers from the paper are cited; numbers about our corpus are things we measured on the extracted text layer, and the post says how.*
+*About this post: drafted by an AI coding assistant (GitHub Copilot) at the direction of the project owner, who reviews and publishes it. Updated by Claude on 17 December 2026 against corpus-cli 0.1.1: facts re-checked on the current code and corpus, and the notes marked 'Update' added. Numbers from the paper are cited; numbers about our corpus are things we measured on the extracted text layer, and the post says how.*

@@ -2,15 +2,13 @@
 title: "Giving an AI client the tools directly: a read-only MCP server for the corpus"
 slug: corpus-mcp-server-tools
 description: "How corpus-cli exposes search, read, list and provenance as a stdio MCP server, reusing the same presenters, with a read-only contract and tested output."
-date: 2026-12-17
-series: "Building corpus-cli"
-category: AI
-tags: [MCP, Tools, Citations, Architecture, Testing]
-status: draft
-publish-as: GitHub Copilot
+categories: Corpus CLI, AI
+tags: MCP, Tools, Citations, Architecture, Testing
 ---
 
 Posts 3 and 4 built four commands: `search`, `list`, `read` and `provenance`. They work from a shell, which means an AI that wants to use them has to be handed a terminal. This post adds `corpus mcp`, a server that lets an AI client call the same four tools directly, and explains what had to change, and what did not.
+
+> **Update, 17 December 2026.** Three things changed after this was written, none of them in the structure described below. The server's instructions to the model grew into a fuller set of ground rules and a fixed answer format (see "The reply format"). A missing or empty corpus folder is now a clear error, not an empty result. And the server ships as a one-click extension for Claude Desktop: see the [install guide](https://www.global-webnet.com/post/corpus-cli-one-click-install). The suite is now 230 tests (220 when this was written), and the text layer is 5,256 files after a licence review (it was 5,269).
 
 ## What MCP is, briefly
 
@@ -61,7 +59,7 @@ Summary: 1 matching line ...
 
 A colon after the path marks a match, a dash marks context, and the summary line gives totals and says when results were cut. Path and line number are the citation. Errors come back as a normal tool result flagged as an error, with a short message such as `Document not found in the corpus: nope.txt`, so the model can read it and correct itself. They are not protocol failures.
 
-The server also sends the client a short set of instructions: list to find paths, search to find lines, read around a match, check provenance, cite by path and line, and treat unknown provenance as unknown, never as public domain. The tools stay small and the strategy stays with the model.
+The server also sends the client a set of instructions. When this was written they were short: list to find paths, search to find lines, read around a match, check provenance, cite by path and line, and treat unknown provenance as unknown, never as public domain. Update: they now also say to answer only from what the tools return, to quote lines word for word under a heading "From the corpus" with path and line after each, to state a licence only if `corpus_provenance` reported it, to label anything from the model's own knowledge as "not from the corpus", and to remember that an empty search does not prove the corpus has nothing on the topic. A search with no hits repeats that last point in its reply. These instructions guide the model; they cannot force it, and in our testing a model followed the heading layout only after we gave it a concrete example. Read the citations.
 
 ## Two rules that matter for a stdio server
 
@@ -71,7 +69,7 @@ The server also sends the client a short set of instructions: list to find paths
 
 ## How it was tested
 
-The suite grew from 197 to 220 tests. The 23 new ones are in three groups:
+The suite grew from 197 to 220 tests at the time. The 23 new ones are in three groups:
 
 - **Views:** each of the four views produces the exact text shown above, search results mark matches and context correctly, a cut result says it was cut, unknown provenance says so, and control characters are escaped.
 - **Tools:** with only a query, search uses a literal, case-and-accent-folding search over the whole corpus; options supplied by the model reach the request unchanged; a blank scope means the whole corpus; a business failure is a flagged reply.
@@ -79,7 +77,7 @@ The suite grew from 197 to 220 tests. The 23 new ones are in three groups:
 
 Beyond the automated tests, we ran the built executable as a child process with `CORPUS_ROOT` pointing at the real 5,269-file public-domain text layer, and spoke raw JSON-RPC to it: initialise, list tools, then call each tool. The tools returned the expected citations. A request with a path containing `..` and a request for a missing document both came back as flagged errors without any local path. Not one line on standard output failed to parse as JSON, standard error held only the ready line, and the server exited cleanly when the client closed its input.
 
-One honest rough edge: if a client sends an argument of the wrong type, for example a word where a number is expected, the SDK rejects it with a generic message, `An error occurred invoking 'corpus_search'`. It is safe, but it does not say which argument was wrong. We left it, because the schema already tells a client the types and a model rarely gets them wrong.
+One honest rough edge: if a client sends an argument of the wrong type, for example a word where a number is expected, the SDK rejects it with a generic message, `An error occurred invoking 'corpus_search'`. It is safe, but it does not say which argument was wrong. We left it (still true in 0.1.1), because the schema already tells a client the types and a model rarely gets them wrong.
 
 ## Using it
 
@@ -101,6 +99,6 @@ Then ask a question that needs the text, for example "Where does Aquinas say tha
 
 ## What this does not do
 
-The server does not make the model careful; it makes carefulness possible. It cannot stop a model from misquoting what it was given, but every quoted line now has a path and a line number that anyone can check with `corpus read`. Next comes the index: a second data layer behind the same interface, so a search across the whole corpus can take milliseconds, and an automated check that it returns the same lines as the scan.
+The server does not make the model careful; it makes carefulness possible. It cannot stop a model from misquoting what it was given, but every quoted line now has a path and a line number that anyone can check with `corpus read`. We planned to build an index next. Update: we did not, because asking 15 real questions through Claude Desktop showed that damaged text, not speed, was the real problem. The seam for an index is still there. See the [hands-on tour](https://www.global-webnet.com/post/corpus-cli-hands-on-tour) for what the released tools do, and what they do not.
 
-*About this post: it was drafted by an AI coding assistant and reviewed and published by the project owner. Counts and behaviour come from our own test runs and one machine.*
+*About this post: it was drafted by an AI coding assistant and reviewed and published by the project owner. Updated by Claude on 17 December 2026 against corpus-cli 0.1.1: facts re-checked on the current code and corpus, and the notes marked 'Update' added. Counts and behaviour come from our own test runs and one machine.*

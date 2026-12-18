@@ -16,11 +16,11 @@ A running series that explains the ideas behind corpus-cli as the code is writte
 
 | # | Title | Status |
 |---|---|---|
-| 001 | [Retrieval for AI research: RAG, DCI, and what we are building](001-rag-vs-dci.md) | draft |
-| 002 | [One question, five layers: the design behind corpus-cli](002-layered-design.md) | draft |
-| 003 | [Building search for Latin, Greek and English: rules, tests and real numbers](003-building-search.md) | draft |
-| 004 | [Search, read, verify: giving an AI the tools to check its own citations](004-search-read-provenance.md) | draft |
-| 005 | [Giving an AI client the tools directly: a read-only MCP server for the corpus](005-mcp-server.md) | draft |
-| 006 | [What corpus-cli can do today: a hands-on tour, with the tests we ran](006-what-it-can-do-today.md) | updated for 0.1.1 and sent to global-webnet.com as an unpublished draft (id ea5a1535-3111-49fc-9a05-ac247e2d58e7), 2026-12-17 |
+| 001 | published on global-webnet.com (Copilot-authored); repo copy updated for 0.1.1 on 2026-12-17, live copy NOT yet revised |
+| 002 | published on global-webnet.com (Copilot-authored); repo copy updated for 0.1.1 on 2026-12-17, live copy NOT yet revised |
+| 003 | published on global-webnet.com (Copilot-authored); repo copy updated for 0.1.1 on 2026-12-17, live copy NOT yet revised |
+| 004 | published on global-webnet.com (Copilot-authored); repo copy updated for 0.1.1 on 2026-12-17, live copy NOT yet revised |
+| 005 | published on global-webnet.com (Copilot-authored); repo copy updated for 0.1.1 on 2026-12-17, live copy NOT yet revised |
+| 006 | [What corpus-cli can do today: a hands-on tour, with the tests we ran](006-what-it-can-do-today.md) | published: <https://www.global-webnet.com/post/corpus-cli-hands-on-tour> |
 | 007 | [Ask the Bible a question in ten minutes: corpus-cli with Claude Desktop](007-ask-a-question-in-ten-minutes.md) | published: <https://www.global-webnet.com/post/corpus-cli-ask-a-question-in-ten-minutes> |
 | 008 | [Search the Catholic texts with Claude: a one-click install for Windows and Mac](008-one-click-install.md) | published: <https://www.global-webnet.com/post/corpus-cli-one-click-install> |

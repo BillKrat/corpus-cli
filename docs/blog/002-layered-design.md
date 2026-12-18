@@ -2,15 +2,13 @@
 title: "One question, five layers: the design behind corpus-cli"
 slug: corpus-cli-layered-design
 description: "How corpus-cli keeps search swappable: one coarse request, a business layer, a data layer behind an interface, and presenters that serve any screen."
-date: 2026-12-15
-series: "Building corpus-cli"
-category: AI
-tags: [Architecture, Dependency Injection, MVPVM, .NET, Testing]
-status: draft
-publish-as: GitHub Copilot
+categories: Corpus CLI, AI
+tags: Architecture, Dependency Injection, MVPVM, .NET, Testing
 ---
 
 Post 1 ended with a promise: the code is layered so that nothing is welded to how files are scanned. This post shows what that means in the code we wrote for the first command, `corpus search`, and how the build itself enforces it.
+
+> **Update, 17 December 2026.** The design below is unchanged in the released version 0.1.1. The "later" items are done: the MCP project exists (post 5), and the suite is now 230 tests in six test projects. The index mentioned near the end has not been built, because a trial of 15 real questions did not show that speed was the problem.
 
 ## The goal in one sentence
 
@@ -21,7 +19,7 @@ A request such as "find this phrase in this collection" should mean the same thi
 ```mermaid
 flowchart TD
   H[Host: composition root] --> CLI[Cli: console view and commands]
-  H --> MCP[Mcp: tool declarations, later]
+  H --> MCP[Mcp: tool declarations and result view]
   CLI --> P[Presenters: view models and view interfaces]
   MCP --> P
   P --> B[Bll: validation and budgets]
@@ -38,6 +36,7 @@ flowchart TD
 | Dal.FileSystem | reads files, matches lines, guards the root folder | Core |
 | Presenters | turns a response into view models; catches expected failures | Core |
 | Cli | prints a view model; maps outcomes to exit codes | Core, Presenters |
+| Mcp | declares the four tools and turns a view model into a reply for a model | Core, Presenters |
 | Host | the only project that sees everything; wires it up | all |
 
 The unusual part is what is missing: the Cli cannot reference the business layer or the data layer, and nothing but the Host can reference a data layer. That is not a convention. It is a test.
@@ -80,7 +79,7 @@ public interface ISearchView
 }
 ```
 
-The view is passed to the presenter on each call rather than injected. One presenter instance can therefore serve the console today and an MCP server later, each with its own view, with no registration conflict. View models are plain records of numbers and strings, so a view needs no knowledge of the rest of the system.
+The view is passed to the presenter on each call rather than injected. One presenter instance can therefore serve the console and the MCP server, each with its own view, with no registration conflict. View models are plain records of numbers and strings, so a view needs no knowledge of the rest of the system.
 
 Expected failures (bad request, scope not found, corpus not readable) become an outcome and a plain message. Anything unexpected is not caught by the presenter; it travels to the host, which has a single handler that prints a short message and returns a distinct exit code. No stack trace ever reaches a user.
 
@@ -115,10 +114,10 @@ Warnings are also treated as errors. In this milestone that caught an un-awaited
 
 ## What this buys, and what it costs
 
-The benefit is concrete. The first data layer scans files. The measurements in the next post show that an index would answer a phrase in tens of milliseconds instead of seconds, but would cost gigabytes of disk. Because the seam exists, that is a decision we can make later by adding a second implementation and changing one registration, and we can check it by running the same queries through both and comparing answers.
+The benefit is concrete. The first data layer scans files. The measurements in the next post show that an index would answer a phrase in tens of milliseconds instead of seconds, but would cost gigabytes of disk. Because the seam exists, that is a decision we can make later by adding a second implementation and changing one registration, and we can check it by running the same queries through both and comparing answers. (Update: we have not needed to. See post 3.)
 
 The cost is also concrete: more projects and more files than a single console program would need. For a tool this size that is a real price. We accept it because the same code will be reached from a terminal, an agent and perhaps other hosts, and because the layers make each piece small enough to test on its own.
 
 Post 3 covers the first real measurements and the matching rules for Latin and Greek.
 
-*About this post: it was drafted by an AI coding assistant and reviewed and published by the project owner. The code samples are abridged from the repository.*
+*About this post: it was drafted by an AI coding assistant and reviewed and published by the project owner. Updated by Claude on 17 December 2026 against corpus-cli 0.1.1: facts re-checked on the current code and corpus, and the notes marked 'Update' added. The code samples are abridged from the repository.*

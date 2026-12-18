@@ -2,15 +2,13 @@
 title: "Search, read, verify: giving an AI the tools to check its own citations"
 slug: search-read-provenance-ai-citations
 description: "How corpus-cli adds list, read and provenance so an AI can find a passage, read around it, and state where it came from without guessing a licence."
-date: 2026-12-16
-series: "Building corpus-cli"
-category: AI
-tags: [Search, Citations, Provenance, Testing, CLI]
-status: draft
-publish-as: GitHub Copilot
+categories: Corpus CLI, AI
+tags: Search, Citations, Provenance, Testing, CLI
 ---
 
 Post 3 built `search`. Search alone gives an AI a line and a line number, which is enough to say "it is somewhere here" but not enough to quote responsibly. This post adds the other three tools that make a research loop: `list`, `read` and `provenance`, and explains the rules we gave each one.
+
+> **Update, 17 December 2026.** The tools behave as described in version 0.1.1; we re-ran the examples at the end. The suite is now 230 tests (197 when this was written). The text layer is 5,256 files, after we set aside 13 works in a licence review (it was 5,269). One thing is new: the Douay-Rheims starter pack in the [install guide](https://www.global-webnet.com/post/corpus-cli-one-click-install) ships a `.source.json` beside each text, so `provenance` reports a real source and licence for those two files instead of "unknown".
 
 ## The loop
 
@@ -81,13 +79,13 @@ The suite grew from 88 to 197 tests. The new ones lean on behaviour that is easy
 - the business layer rejects every bad path or limit before the data layer is called (the tests count the calls);
 - the console never lets a control character from a file name reach the terminal.
 
-On the real 5,269-file corpus, `corpus list` and `corpus read` behaved as designed, and a `provenance` call on a document with no sidecar returned "unknown". We also checked the positive case with a real sidecar copied from the downloaded corpus into a scratch folder, because the text layer we use has none to test with.
+On the real 5,269-file corpus of the time, `corpus list` and `corpus read` behaved as designed, and a `provenance` call on a document with no sidecar returned "unknown". We also checked the positive case with a real sidecar copied from the downloaded corpus into a scratch folder, because the text layer we use has none to test with.
 
 ## What this does not do
 
 These tools do not tell you whether a passage is a good answer. They do not rank, summarise or translate. They give an AI exact access, and the means to show its work. That is the whole design of the approach described in post 1, and it is why the tools are small.
 
-Next is the stdio server, so an AI client can call these four tools directly rather than through a shell. The same presenters will serve it; only the view changes.
+The next post adds the stdio server, so an AI client can call these four tools directly rather than through a shell. The same presenters serve it; only the view changes.
 
 ## Try it
 
@@ -100,4 +98,4 @@ corpus read 01_git_repos/AquinasOperaOmnia/BoethiusDeTr.txt -n 377 -l 3
 corpus provenance 01_git_repos/AquinasOperaOmnia/BoethiusDeTr.txt
 ```
 
-*About this post: it was drafted by an AI coding assistant and reviewed and published by the project owner. Counts and behaviour come from our own test runs and one machine.*
+*About this post: it was drafted by an AI coding assistant and reviewed and published by the project owner. Updated by Claude on 17 December 2026 against corpus-cli 0.1.1: facts re-checked on the current code and corpus, and the notes marked 'Update' added. Counts and behaviour come from our own test runs and one machine.*

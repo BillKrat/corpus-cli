@@ -1,16 +1,14 @@
 ---
 title: "Building search for Latin, Greek and English: rules, tests and real numbers"
 slug: building-corpus-search-latin-greek-measurements
-description: "How corpus-cli matches Latin and Greek text, what its tests cover, and measurements of scanning versus indexing on 5,269 public-domain files."
-date: 2026-12-15
-series: "Building corpus-cli"
-category: AI
-tags: [Search, Latin, Unicode, SQLite, FTS5, Performance]
-status: draft
-publish-as: GitHub Copilot
+description: How corpus-cli matches Latin and Greek text, what its tests cover, and measurements of scanning versus indexing on about 5,300 public-domain files.
+categories: Corpus CLI, AI
+tags: Search, Latin, Unicode, SQLite, FTS5, Performance
 ---
 
 Post 2 described the layers. This post covers what is inside the first data layer: how a line of Latin or Greek is compared with a query, how we tested that, and the first honest speed measurements, including a comparison with a full-text index we built as an experiment.
+
+> **Update, 17 December 2026.** The matching rules below are unchanged. Counts have moved: the suite is now 230 tests (it was 88 when this was written), and the text layer is 5,256 files, not 5,269, because we set aside 13 works while reviewing licences. The phrase below now finds 907 lines in 58 files instead of 914 in 59, which is that change, and a whole-corpus scan of it took about 7 seconds on 17 December on the released build. The question at the end, scan or index, was answered by use: see "What we decided".
 
 ## What counts as a match
 
@@ -54,7 +52,7 @@ Corpus file names also contain newline and tab characters (a handful of them, fr
 
 ## The measurements
 
-We measured on the public-domain part of the text layer: 5,269 files, about 2 GB, in a virtual machine reading a shared folder. That is a slow disk path, which makes it a useful stress test but not a typical one. The question was one phrase, `per se notum`, which has 914 matching lines in 59 files.
+We measured on the public-domain part of the text layer: 5,269 files at the time, about 2 GB, in a virtual machine reading a shared folder. That is a slow disk path, which makes it a useful stress test but not a typical one. The question was one phrase, `per se notum`, which had 914 matching lines in 59 files then.
 
 | Approach | Time for the phrase |
 |---|---|
@@ -81,7 +79,7 @@ So the trade is clear. The index is roughly two hundred times faster on a phrase
 
 We keep the scan as the default and as the reference for correctness. An index-backed data layer is planned as a second implementation of the same interface, built by a script outside the repository, and verified by running the same queries through both and requiring the same lines back. Until it exists and passes that check, the scan is what we ship.
 
-The unresolved question is which one a person actually wants. If you search a few times a day, a six-second scan is fine. If an agent runs fifty searches in a loop, it is not. We will measure that with a real agent before choosing.
+The unresolved question is which one a person actually wants. If you search a few times a day, a six-second scan is fine. If an agent runs fifty searches in a loop, it is not. We said we would measure that with a real agent before choosing, and we did. Update: we asked 15 real questions through Claude Desktop. 13 were answered from the corpus with citations that we checked against the files, and 2 were correctly not answered. None failed because of speed or because the search was not semantic. What got in the way was damaged text: interleaved columns, missing spaces, website debris in some files. So the scan stays as the default, and an index stays parked until real use shows we need one. For scale, a scan of 82,109 `.txt` files with no index took about 42 seconds.
 
 ## Try it
 
@@ -96,4 +94,4 @@ corpus search "æterna" --exact
 
 The summary line on standard error tells you the total, the files scanned and the time, so you can run your own measurements.
 
-*About this post: it was drafted by an AI coding assistant and reviewed and published by the project owner. All timings are from our own runs on one machine and are not benchmarks of any other tool.*
+*About this post: it was drafted by an AI coding assistant and reviewed and published by the project owner. Updated by Claude on 17 December 2026 against corpus-cli 0.1.1: facts re-checked on the current code and corpus, and the notes marked 'Update' added. All timings are from our own runs on one machine and are not benchmarks of any other tool.*
