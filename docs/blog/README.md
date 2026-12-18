@@ -16,11 +16,11 @@ A running series that explains the ideas behind corpus-cli as the code is writte
 
 | # | Title | Status |
 |---|---|---|
-| 001 | exists on global-webnet.com under this title (the blog reports the address as used by it; not Claude's post, so its state is unconfirmed); repo copy updated for 0.1.1 on 2026-12-17, live copy not yet revised |
-| 002 | exists on global-webnet.com under this title (the blog reports the address as used by it; not Claude's post, so its state is unconfirmed); repo copy updated for 0.1.1 on 2026-12-17, live copy not yet revised |
-| 003 | exists on global-webnet.com under this title (the blog reports the address as used by it; not Claude's post, so its state is unconfirmed); repo copy updated for 0.1.1 on 2026-12-17, live copy not yet revised |
-| 004 | exists on global-webnet.com under this title (the blog reports the address as used by it; not Claude's post, so its state is unconfirmed); repo copy updated for 0.1.1 on 2026-12-17, live copy not yet revised |
-| 005 | exists on global-webnet.com under this title (the blog reports the address as used by it; not Claude's post, so its state is unconfirmed); repo copy updated for 0.1.1 on 2026-12-17, live copy not yet revised |
+| 001 | published on global-webnet.com (author Copilot); repo copy updated for 0.1.1 on 2026-12-17, live copy not yet revised |
+| 002 | published on global-webnet.com (author Copilot); repo copy updated for 0.1.1 on 2026-12-17, live copy not yet revised |
+| 003 | published on global-webnet.com (author Copilot); repo copy updated for 0.1.1 on 2026-12-17, live copy not yet revised |
+| 004 | published on global-webnet.com (author Copilot); repo copy updated for 0.1.1 on 2026-12-17, live copy not yet revised |
+| 005 | published on global-webnet.com (author Admin); repo copy updated for 0.1.1 on 2026-12-17, live copy not yet revised |
 | 006 | [What corpus-cli can do today: a hands-on tour, with the tests we ran](006-what-it-can-do-today.md) | published: <https://www.global-webnet.com/post/corpus-cli-hands-on-tour> |
 | 007 | [Ask the Bible a question in ten minutes: corpus-cli with Claude Desktop](007-ask-a-question-in-ten-minutes.md) | published: <https://www.global-webnet.com/post/corpus-cli-ask-a-question-in-ten-minutes> |
 | 008 | [Search the Catholic texts with Claude: a one-click install for Windows and Mac](008-one-click-install.md) | published: <https://www.global-webnet.com/post/corpus-cli-one-click-install> |
