@@ -93,6 +93,24 @@ public class CorpusMcpServerTests
     }
 
     [Fact]
+    public async Task The_server_instructions_give_a_concrete_answer_template_with_an_example_and_an_empty_case()
+    {
+        await WithClientAsync(CreateServer(), async client =>
+        {
+            string instructions = client.ServerInstructions ?? string.Empty;
+
+            Assert.Contains("with no working notes before it", instructions);
+            Assert.Contains("word for word", instructions);
+            Assert.Contains("(01_git_repos/ebible/corpus/eng-engDRA.txt, line 23759)", instructions);
+            Assert.Contains("must itself be quoted with its line, or left out", instructions);
+            Assert.Contains("do not name a chapter and verse", instructions);
+            Assert.Contains("start every sentence in it with \"Not from the corpus:\"", instructions);
+            Assert.Contains("From the corpus: nothing found. Searched for:", instructions);
+            await Task.CompletedTask;
+        });
+    }
+
+    [Fact]
     public async Task The_search_tool_schema_requires_only_the_query_and_describes_each_option()
     {
         await WithClientAsync(CreateServer(), async client =>
