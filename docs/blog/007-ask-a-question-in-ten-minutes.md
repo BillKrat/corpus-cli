@@ -46,7 +46,7 @@ Windows:
 ```powershell
 mkdir $HOME\corpus-demo
 cd $HOME\corpus-demo
-git clone -b milestone-1-search https://github.com/BillKrat/corpus-cli.git
+git clone https://github.com/BillKrat/corpus-cli.git
 dotnet build corpus-cli\CorpusCli.slnx -c Release
 ```
 
@@ -55,7 +55,7 @@ macOS:
 ```sh
 mkdir ~/corpus-demo
 cd ~/corpus-demo
-git clone -b milestone-1-search https://github.com/BillKrat/corpus-cli.git
+git clone https://github.com/BillKrat/corpus-cli.git
 dotnet build corpus-cli/CorpusCli.slnx -c Release
 ```
 
