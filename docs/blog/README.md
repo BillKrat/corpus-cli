@@ -16,11 +16,11 @@ A running series that explains the ideas behind corpus-cli as the code is writte
 
 | # | Title | Status |
 |---|---|---|
-| 001 | published on global-webnet.com (Copilot-authored); repo copy updated for 0.1.1 on 2026-12-17, live copy NOT yet revised |
-| 002 | published on global-webnet.com (Copilot-authored); repo copy updated for 0.1.1 on 2026-12-17, live copy NOT yet revised |
-| 003 | published on global-webnet.com (Copilot-authored); repo copy updated for 0.1.1 on 2026-12-17, live copy NOT yet revised |
-| 004 | published on global-webnet.com (Copilot-authored); repo copy updated for 0.1.1 on 2026-12-17, live copy NOT yet revised |
-| 005 | published on global-webnet.com (Copilot-authored); repo copy updated for 0.1.1 on 2026-12-17, live copy NOT yet revised |
+| 001 | repo copy updated for 0.1.1 on 2026-12-17; NOT on the blog as far as Claude can see: creating it was refused (HTTP 409, address already used), cause unknown |
+| 002 | repo copy updated for 0.1.1 on 2026-12-17; NOT on the blog as far as Claude can see: creating it was refused (HTTP 409, address already used), cause unknown |
+| 003 | repo copy updated for 0.1.1 on 2026-12-17; NOT on the blog as far as Claude can see: creating it was refused (HTTP 409, address already used), cause unknown |
+| 004 | repo copy updated for 0.1.1 on 2026-12-17; NOT on the blog as far as Claude can see: creating it was refused (HTTP 409, address already used), cause unknown |
+| 005 | repo copy updated for 0.1.1 on 2026-12-17; NOT on the blog as far as Claude can see: creating it was refused (HTTP 409, address already used), cause unknown |
 | 006 | [What corpus-cli can do today: a hands-on tour, with the tests we ran](006-what-it-can-do-today.md) | published: <https://www.global-webnet.com/post/corpus-cli-hands-on-tour> |
 | 007 | [Ask the Bible a question in ten minutes: corpus-cli with Claude Desktop](007-ask-a-question-in-ten-minutes.md) | published: <https://www.global-webnet.com/post/corpus-cli-ask-a-question-in-ten-minutes> |
 | 008 | [Search the Catholic texts with Claude: a one-click install for Windows and Mac](008-one-click-install.md) | published: <https://www.global-webnet.com/post/corpus-cli-one-click-install> |
