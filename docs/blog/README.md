@@ -21,6 +21,6 @@ A running series that explains the ideas behind corpus-cli as the code is writte
 | 003 | [Building search for Latin, Greek and English: rules, tests and real numbers](003-building-search.md) | draft |
 | 004 | [Search, read, verify: giving an AI the tools to check its own citations](004-search-read-provenance.md) | draft |
 | 005 | [Giving an AI client the tools directly: a read-only MCP server for the corpus](005-mcp-server.md) | draft |
-| 006 | [What corpus-cli can do today: a hands-on tour, with the tests we ran](006-what-it-can-do-today.md) | draft |
+| 006 | [What corpus-cli can do today: a hands-on tour, with the tests we ran](006-what-it-can-do-today.md) | updated for 0.1.1 and sent to global-webnet.com as an unpublished draft (id ea5a1535-3111-49fc-9a05-ac247e2d58e7), 2026-12-17 |
 | 007 | [Ask the Bible a question in ten minutes: corpus-cli with Claude Desktop](007-ask-a-question-in-ten-minutes.md) | published: <https://www.global-webnet.com/post/corpus-cli-ask-a-question-in-ten-minutes> |
-| 008 | [Search the Catholic texts with Claude: a one-click install for Windows and Mac](008-one-click-install.md) | draft on global-webnet.com (id 8e8f62d0-c49f-47e2-b364-b42c4b222a99, unpublished); for non-developers; publish after the owner has installed release 0.1.1 on both machines and the draft release is published |
+| 008 | [Search the Catholic texts with Claude: a one-click install for Windows and Mac](008-one-click-install.md) | published: <https://www.global-webnet.com/post/corpus-cli-one-click-install> |
